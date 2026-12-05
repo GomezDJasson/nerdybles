@@ -1,8 +1,9 @@
-import { useState } from "react";
-import { Link, Outlet } from "react-router-dom";
-import { Menu, MessageCircle, ShoppingCart, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Link, Outlet, useNavigate } from "react-router-dom";
+import { Menu, MessageCircle, Search, ShoppingCart, X } from "lucide-react";
 import SocialIcon, { type SocialNetwork } from "./SocialIcon";
 import { useCart } from "../context/useCart";
+import { useCatalog } from "../context/useCatalog";
 import nerdBot from "../../nerdbot.png";
 
 const navigation = [
@@ -41,7 +42,63 @@ function CartIndicator() {
 
 function SiteLayout() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const searchRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const navigate = useNavigate();
+  const { catalog } = useCatalog();
   const closeMenu = () => setMenuOpen(false);
+  const normalizedSearch = search.trim().toLocaleLowerCase("es");
+  const suggestions = normalizedSearch
+    ? (catalog?.products ?? []).filter((product) =>
+        [
+          product.name,
+          product.sku,
+          product.brand,
+          product.line,
+          product.category,
+          product.number,
+          product.variant,
+          product.collection,
+          product.technicalDescription,
+          product.commercialDescription,
+        ].some((value) => value.toLocaleLowerCase("es").includes(normalizedSearch)),
+      ).slice(0, 6)
+    : [];
+
+  useEffect(() => {
+    if (!searchOpen) return;
+    inputRef.current?.focus();
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!searchRef.current?.contains(event.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSearchOpen(false);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [searchOpen]);
+
+  const openProduct = (productId: string) => {
+    navigate(`/producto/${productId}`);
+    setSearchOpen(false);
+    setSearch("");
+  };
+
+  const showAllResults = () => {
+    if (!normalizedSearch) return;
+    navigate(`/tienda?q=${encodeURIComponent(search.trim())}`);
+    setSearchOpen(false);
+  };
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#100d18] text-white">
@@ -69,10 +126,72 @@ function SiteLayout() {
                 </Link>
               ))}
             </nav>
+            <div ref={searchRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setSearchOpen((open) => !open)}
+                aria-label={searchOpen ? "Cerrar búsqueda" : "Abrir búsqueda"}
+                aria-expanded={searchOpen}
+                className="flex size-10 items-center justify-center rounded-xl text-white/75 transition-colors hover:bg-white/5 hover:text-[#c4b5fd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6c945]"
+              >
+                {searchOpen ? <X size={20} /> : <Search size={20} />}
+              </button>
+              {searchOpen && (
+                <div className="absolute right-0 top-12 z-50 w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-[#171222] p-3 shadow-2xl">
+                  <input
+                    ref={inputRef}
+                    type="search"
+                    value={search}
+                    onChange={(event) => setSearch(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") showAllResults();
+                    }}
+                    placeholder="Buscar figuras, marcas, referencias..."
+                    aria-label="Buscar en el catálogo"
+                    className="w-full rounded-xl border border-white/10 bg-[#100d18] px-4 py-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#a78bfa]"
+                  />
+                  {normalizedSearch && (
+                    <div className="mt-2 max-h-80 overflow-y-auto">
+                      {suggestions.length > 0 ? suggestions.map((product) => (
+                        <button
+                          key={product.id}
+                          type="button"
+                          onClick={() => openProduct(product.id)}
+                          className="block w-full rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-white/5"
+                        >
+                          <span className="block font-semibold text-white">{product.name}</span>
+                          <span className="mt-0.5 block text-xs text-white/45">{product.brand} · {product.sku}</span>
+                        </button>
+                      )) : (
+                        <p className="px-3 py-3 text-sm text-white/50">No encontramos coincidencias.</p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={showAllResults}
+                        className="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#c4b5fd] transition-colors hover:bg-white/5"
+                      >
+                        Ver todos los resultados
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <CartIndicator />
           </div>
 
           <div className="flex items-center gap-2 md:hidden">
+            <div ref={searchRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setSearchOpen((open) => !open)}
+                aria-label={searchOpen ? "Cerrar búsqueda" : "Abrir búsqueda"}
+                aria-expanded={searchOpen}
+                className="flex size-10 items-center justify-center rounded-xl text-white/75 transition-colors hover:bg-white/5 hover:text-[#c4b5fd] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6c945]"
+              >
+                {searchOpen ? <X size={20} /> : <Search size={20} />}
+              </button>
+            </div>
             <CartIndicator />
             <button
               type="button"
@@ -86,6 +205,47 @@ function SiteLayout() {
             </button>
           </div>
         </div>
+
+        {searchOpen && (
+          <div ref={searchRef} className="border-t border-white/10 bg-[#171222] px-5 py-3 md:hidden">
+            <input
+              ref={inputRef}
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") showAllResults();
+              }}
+              placeholder="Buscar figuras, marcas, referencias..."
+              aria-label="Buscar en el catálogo"
+              className="w-full rounded-xl border border-white/10 bg-[#100d18] px-4 py-3 text-sm text-white outline-none placeholder:text-white/35 focus:border-[#a78bfa]"
+            />
+            {normalizedSearch && (
+              <div className="mt-2 max-h-72 overflow-y-auto">
+                {suggestions.length > 0 ? suggestions.map((product) => (
+                  <button
+                    key={product.id}
+                    type="button"
+                    onClick={() => openProduct(product.id)}
+                    className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-white/5"
+                  >
+                    <span className="block font-semibold text-white">{product.name}</span>
+                    <span className="mt-0.5 block text-xs text-white/45">{product.brand} · {product.sku}</span>
+                  </button>
+                )) : (
+                  <p className="px-3 py-3 text-sm text-white/50">No encontramos coincidencias.</p>
+                )}
+                <button
+                  type="button"
+                  onClick={showAllResults}
+                  className="mt-1 w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#c4b5fd] hover:bg-white/5"
+                >
+                  Ver todos los resultados
+                </button>
+              </div>
+            )}
+          </div>
+        )}
 
         {menuOpen && (
           <nav
