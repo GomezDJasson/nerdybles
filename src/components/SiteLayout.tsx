@@ -45,7 +45,6 @@ function SiteLayout() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [search, setSearch] = useState("");
   const searchRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
   const navigate = useNavigate();
   const { catalog } = useCatalog();
   const closeMenu = () => setMenuOpen(false);
@@ -69,7 +68,9 @@ function SiteLayout() {
 
   useEffect(() => {
     if (!searchOpen) return;
-    inputRef.current?.focus();
+    const visibleInput = Array.from(searchRef.current?.querySelectorAll("input") ?? [])
+      .find((input) => input.getClientRects().length > 0);
+    visibleInput?.focus();
 
     const handlePointerDown = (event: PointerEvent) => {
       if (!searchRef.current?.contains(event.target as Node)) {
@@ -139,7 +140,6 @@ function SiteLayout() {
               {searchOpen && (
                 <div className="absolute right-0 top-12 z-50 w-[min(24rem,calc(100vw-2rem))] rounded-2xl border border-white/10 bg-[#171222] p-3 shadow-2xl">
                   <input
-                    ref={inputRef}
                     type="search"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
@@ -209,7 +209,6 @@ function SiteLayout() {
         {searchOpen && (
           <div className="border-t border-white/10 bg-[#171222] px-5 py-3 md:hidden">
             <input
-              ref={inputRef}
               type="search"
               value={search}
               onChange={(event) => setSearch(event.target.value)}
