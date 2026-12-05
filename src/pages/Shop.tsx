@@ -30,7 +30,7 @@ function Shop() {
 
   useEffect(() => {
     setSearch(searchParams.get("q") ?? "");
-    resetPagination();
+    setPagination({ filterKey: "", count: PAGE_SIZE });
   }, [searchParams]);
 
   const products = catalog?.products ?? EMPTY_PRODUCTS;
