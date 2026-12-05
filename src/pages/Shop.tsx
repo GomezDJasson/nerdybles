@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import ProductCard from "../components/ProductCard";
@@ -13,7 +13,7 @@ const EMPTY_PRODUCTS: Product[] = [];
 function Shop() {
   const { catalog, loading, error } = useCatalog();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => searchParams.get("q") ?? "");
   const [brand, setBrand] = useState("Todas");
   const [availability, setAvailability] = useState<AvailabilityFilter>("Todos");
   const [pagination, setPagination] = useState({
@@ -27,6 +27,11 @@ function Shop() {
       count: PAGE_SIZE,
     });
   };
+
+  useEffect(() => {
+    setSearch(searchParams.get("q") ?? "");
+    resetPagination();
+  }, [searchParams]);
 
   const products = catalog?.products ?? EMPTY_PRODUCTS;
 
@@ -56,8 +61,18 @@ function Shop() {
 
     const matchesSearch =
       !normalizedSearch ||
-      [product.name, product.brand, product.collection, product.sku, product.category]
-        .some((value) => value.toLocaleLowerCase("es").includes(normalizedSearch));
+      [
+        product.name,
+        product.sku,
+        product.brand,
+        product.line,
+        product.category,
+        product.number,
+        product.variant,
+        product.collection,
+        product.technicalDescription,
+        product.commercialDescription,
+      ].some((value) => value.toLocaleLowerCase("es").includes(normalizedSearch));
 
     const matchesCategory = category === "Todas" || product.category === category;
     const matchesBrand = brand === "Todas" || product.brand === brand;
@@ -138,7 +153,7 @@ function Shop() {
                   setSearch(event.target.value);
                   resetPagination();
                 }}
-                placeholder="Buscar por nombre, colección o SKU..."
+                placeholder="Buscar por nombre, marca, colección, referencia o descripción..."
                 className="w-full rounded-xl border border-white/10 bg-[#100d18] py-3 pl-11 pr-4 text-sm text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#a78bfa]"
               />
             </label>
