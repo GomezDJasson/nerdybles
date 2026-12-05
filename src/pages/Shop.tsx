@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import ProductCard from "../components/ProductCard";
@@ -13,7 +13,7 @@ const EMPTY_PRODUCTS: Product[] = [];
 function Shop() {
   const { catalog, loading, error } = useCatalog();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [search, setSearch] = useState(() => searchParams.get("q") ?? "");
+  const search = searchParams.get("q") ?? "";
   const [brand, setBrand] = useState("Todas");
   const [availability, setAvailability] = useState<AvailabilityFilter>("Todos");
   const [pagination, setPagination] = useState({
@@ -27,11 +27,6 @@ function Shop() {
       count: PAGE_SIZE,
     });
   };
-
-  useEffect(() => {
-    setSearch(searchParams.get("q") ?? "");
-    setPagination({ filterKey: "", count: PAGE_SIZE });
-  }, [searchParams]);
 
   const products = catalog?.products ?? EMPTY_PRODUCTS;
 
@@ -94,7 +89,6 @@ function Shop() {
     search !== "" || category !== "Todas" || brand !== "Todas" || availability !== "Todos";
 
   const clearFilters = () => {
-    setSearch("");
     setSearchParams({});
     setBrand("Todas");
     setAvailability("Todos");
@@ -150,7 +144,14 @@ function Shop() {
                 type="search"
                 value={search}
                 onChange={(event) => {
-                  setSearch(event.target.value);
+                  const nextParams = new URLSearchParams(searchParams);
+                  const value = event.target.value;
+                  if (value) {
+                    nextParams.set("q", value);
+                  } else {
+                    nextParams.delete("q");
+                  }
+                  setSearchParams(nextParams, { replace: true });
                   resetPagination();
                 }}
                 placeholder="Buscar por nombre, marca, colección, referencia o descripción..."
