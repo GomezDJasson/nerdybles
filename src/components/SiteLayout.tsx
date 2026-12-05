@@ -102,7 +102,7 @@ function SiteLayout() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#100d18] text-white">
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#100d18]/90 backdrop-blur-xl">
+      <header ref={searchRef} className="sticky top-0 z-50 border-b border-white/10 bg-[#100d18]/90 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8">
           <Link
             to="/"
@@ -126,7 +126,7 @@ function SiteLayout() {
                 </Link>
               ))}
             </nav>
-            <div ref={searchRef} className="relative">
+            <div className="relative">
               <button
                 type="button"
                 onClick={() => setSearchOpen((open) => !open)}
@@ -207,7 +207,7 @@ function SiteLayout() {
         </div>
 
         {searchOpen && (
-          <div ref={searchRef} className="border-t border-white/10 bg-[#171222] px-5 py-3 md:hidden">
+          <div className="border-t border-white/10 bg-[#171222] px-5 py-3 md:hidden">
             <input
               ref={inputRef}
               type="search"
