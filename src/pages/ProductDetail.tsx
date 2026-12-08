@@ -10,8 +10,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-import { useCart } from "../context/CartContext";
-import { useCatalog } from "../context/CatalogContext";
+import { useCart } from "../context/useCart";
+import { useCatalog } from "../context/useCatalog";
 
 const currencyFormatter = new Intl.NumberFormat("es-CO", {
   style: "currency",
@@ -129,9 +129,9 @@ function ProductDetail() {
           Volver a la tienda
         </Link>
 
-        <div className="grid gap-9 lg:grid-cols-2 lg:gap-14">
+        <div className="grid gap-9 min-[600px]:grid-cols-[0.9fr_1.1fr] min-[600px]:items-start min-[600px]:gap-6 md:grid-cols-2 md:gap-8 lg:gap-14">
           <section aria-label="Fotografías del producto" className="min-w-0">
-            <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(ellipse_at_center,rgba(111,58,190,0.24),rgba(23,18,34,0.7)_70%)] p-6 sm:p-10">
+            <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(ellipse_at_center,rgba(111,58,190,0.24),rgba(23,18,34,0.7)_70%)] p-6 sm:p-10 md:p-6 lg:p-10">
               {activeImage ? (
                 <img
                   src={activeImage}
@@ -197,7 +197,7 @@ function ProductDetail() {
               <span className="text-xs text-white/35">{product.sku}</span>
             </div>
 
-            <h1 className="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-4xl">
+            <h1 className="mt-3 text-3xl font-black leading-tight tracking-tight sm:text-4xl md:text-3xl lg:text-4xl">
               {product.name}
             </h1>
 
@@ -205,7 +205,7 @@ function ProductDetail() {
               <p className="mt-2 text-base text-white/45">{product.collection}</p>
             )}
 
-            <p className="mt-6 text-3xl font-extrabold text-[#f6c945]">
+            <p className="mt-6 text-3xl font-extrabold text-[#f6c945] md:text-2xl lg:text-3xl">
               {currencyFormatter.format(product.price)}
             </p>
 
@@ -260,13 +260,6 @@ function ProductDetail() {
               Confirma disponibilidad y detalles de entrega directamente con Nerdybles.
             </p>
 
-            <div className="mt-8 border-t border-white/10 pt-7">
-              <h2 className="text-lg font-bold">Descripción</h2>
-              <p className="mt-3 whitespace-pre-line text-sm leading-7 text-white/60">
-                {product.commercialDescription || product.technicalDescription || "Pronto agregaremos más información sobre este producto."}
-              </p>
-            </div>
-
             {specifications.length > 0 && (
               <div className="mt-8 border-t border-white/10 pt-7">
                 <h2 className="text-lg font-bold">Detalles del producto</h2>
@@ -282,6 +275,13 @@ function ProductDetail() {
             )}
           </section>
         </div>
+
+        <section aria-labelledby="product-description" className="mt-10 border-t border-white/10 pt-8">
+          <h2 id="product-description" className="text-xl font-bold">Descripción</h2>
+          <p className="mt-4 max-w-none whitespace-pre-line text-sm leading-7 text-white/60">
+            {product.commercialDescription || product.technicalDescription || "Pronto agregaremos más información sobre este producto."}
+          </p>
+        </section>
       </div>
     </main>
   );

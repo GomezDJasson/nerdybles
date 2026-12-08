@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, ImageOff, Sparkles } from "lucide-react";
 import MobileProductCarousel from "../components/MobileProductCarousel";
+import HeroProductImage from "../components/HeroProductImage";
+import InstagramFeed from "../components/InstagramFeed";
 import { Link } from "react-router-dom";
-import { useCatalog } from "../context/CatalogContext";
+import { useCatalog } from "../context/useCatalog";
 import nerdBot from "../../nerdbot.png";
 
 function Home() {
@@ -20,24 +22,31 @@ function Home() {
           (a, b) =>
             Date.parse(b.dateAdded) - Date.parse(a.dateAdded)
         )
-        .slice(0, 4),
+        .slice(0, 10),
+    [catalog?.products]
+  );
+
+  const heroProducts = useMemo(
+    () =>
+      (catalog?.products ?? []).filter(
+        (product) =>
+          product.availability === "Disponible" &&
+          product.stock > 0 &&
+          Boolean(product.images.main?.trim())
+      ),
     [catalog?.products]
   );
 
   const categories = catalog?.categories ?? [];
   const categoriesTrackRef = useRef<HTMLDivElement>(null);
-  const [canScrollCategoriesPrev, setCanScrollCategoriesPrev] = useState(false);
-  const [canScrollCategoriesNext, setCanScrollCategoriesNext] = useState(false);
+  const categoriesTouchStartXRef = useRef<number | null>(null);
+  const categoriesTouchStartScrollLeftRef = useRef<number | null>(null);
   const [hasCategoriesOverflow, setHasCategoriesOverflow] = useState(false);
 
   const updateCategoriesControls = useCallback(() => {
     const track = categoriesTrackRef.current;
     if (!track) return;
 
-    setCanScrollCategoriesPrev(track.scrollLeft > 1);
-    setCanScrollCategoriesNext(
-      track.scrollLeft + track.clientWidth < track.scrollWidth - 1
-    );
     setHasCategoriesOverflow(track.scrollWidth > track.clientWidth + 1);
   }, []);
 
@@ -55,12 +64,59 @@ function Home() {
     };
   }, [categories.length, updateCategoriesControls]);
 
+  const handleCategoriesScroll = () => {
+    updateCategoriesControls();
+  };
+
+  const handleCategoriesTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+    categoriesTouchStartXRef.current = event.touches[0]?.clientX ?? null;
+    categoriesTouchStartScrollLeftRef.current = categoriesTrackRef.current?.scrollLeft ?? null;
+  };
+
+  const handleCategoriesTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+    const startX = categoriesTouchStartXRef.current;
+    const startScrollLeft = categoriesTouchStartScrollLeftRef.current;
+    const endX = event.changedTouches[0]?.clientX;
+    categoriesTouchStartXRef.current = null;
+    categoriesTouchStartScrollLeftRef.current = null;
+
+    const track = categoriesTrackRef.current;
+    if (!track || startX === null || startScrollLeft === null || endX === undefined) return;
+
+    const deltaX = startX - endX;
+    if (Math.abs(deltaX) < 30) return;
+
+    const maxScrollLeft = track.scrollWidth - track.clientWidth;
+    const startedAtStart = startScrollLeft <= 1;
+    const startedAtEnd = startScrollLeft >= maxScrollLeft - 1;
+
+    if (deltaX > 0 && startedAtEnd) {
+      track.scrollTo({ left: 0, behavior: "smooth" });
+    } else if (deltaX < 0 && startedAtStart) {
+      track.scrollTo({ left: maxScrollLeft, behavior: "smooth" });
+    }
+  };
+
   const scrollCategories = (direction: -1 | 1) => {
     const track = categoriesTrackRef.current;
     const firstCard = track?.querySelector<HTMLElement>("[data-category-card]");
     if (!track || !firstCard) return;
 
     const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 0;
+    const maxScrollLeft = track.scrollWidth - track.clientWidth;
+    const isAtStart = track.scrollLeft <= 1;
+    const isAtEnd = track.scrollLeft >= maxScrollLeft - 1;
+
+    if (direction === 1 && isAtEnd) {
+      track.scrollTo({ left: 0, behavior: "smooth" });
+      return;
+    }
+
+    if (direction === -1 && isAtStart) {
+      track.scrollTo({ left: maxScrollLeft, behavior: "smooth" });
+      return;
+    }
+
     track.scrollBy({
       left: direction * (firstCard.getBoundingClientRect().width + gap),
       behavior: "smooth",
@@ -69,20 +125,22 @@ function Home() {
 
   return (
     <main>
-
         <section
           id="inicio"
           className="relative isolate scroll-mt-20"
         >
           <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_75%_40%,rgba(111,58,190,0.28),transparent_42%),radial-gradient(ellipse_at_10%_90%,rgba(246,201,69,0.08),transparent_35%)]" />
-          <div className="mx-auto grid min-h-[650px] max-w-7xl items-center gap-8 px-5 py-16 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
+
+          <div className="mx-auto grid min-h-[430px] max-w-7xl grid-cols-[1.1fr_0.9fr] items-center gap-x-2 gap-y-1 px-4 py-10 sm:min-h-[650px] sm:grid-cols-1 sm:gap-8 sm:px-8 sm:py-16 min-[900px]:grid-cols-[1.05fr_0.95fr] lg:grid-cols-[1.05fr_0.95fr] lg:py-20">
+
+            {/* CONTENIDO DE TEXTO */}
             <div className="max-w-2xl">
-              <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#a78bfa]/25 bg-[#7c3aed]/10 px-4 py-2 text-xs font-semibold tracking-wide text-[#c4b5fd]">
+              <div className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#a78bfa]/25 bg-[#7c3aed]/10 px-2 py-1 text-[9px] font-semibold tracking-wide text-[#c4b5fd] sm:mb-7 sm:gap-2 sm:px-4 sm:py-2 sm:text-xs">
                 <Sparkles size={14} />
                 UN UNIVERSO PARA COLECCIONISTAS
               </div>
 
-              <h1 className="text-5xl font-black leading-[1.06] tracking-[-0.045em] sm:text-6xl lg:text-7xl">
+              <h1 className="text-xl font-black leading-[1.08] tracking-[-0.045em] min-[380px]:text-2xl sm:text-6xl min-[900px]:text-5xl lg:text-7xl">
                 Tu próximo
                 <br />
                 favorito está
@@ -92,50 +150,53 @@ function Home() {
                 </span>
               </h1>
 
-              <p className="mt-7 max-w-lg text-base leading-8 text-white/60 sm:text-lg">
+              <p className="mt-2 max-w-lg text-[11px] leading-4 text-white/60 min-[380px]:text-xs sm:mt-7 lg:text-lg sm:leading-8 min-[900px]:text-base lg:text-lg">
                 Figuras, personajes y objetos que conectan con eso que tanto te gusta.
                 Descubre un espacio hecho para quienes disfrutan coleccionar.
               </p>
+            </div>
 
-              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href="#colecciones"
-                  className="inline-flex items-center justify-center gap-3 rounded-full bg-[#f6c945] px-7 py-4 text-sm font-extrabold text-[#211807] shadow-[0_10px_35px_rgba(246,201,69,0.16)] transition-all hover:-translate-y-1 hover:bg-[#ffda68]"
-                >
-                  Descubrir colecciones
-                  <ArrowRight size={18} />
-                </a>
-                <a
-                  href="#nosotros"
-                  className="inline-flex items-center justify-center rounded-full border border-white/15 px-7 py-4 text-sm font-semibold text-white/80 transition-colors hover:border-white/35 hover:bg-white/5 hover:text-white"
-                >
-                  Conoce Nerdybles
-                </a>
-              </div>
+            {/* IMAGEN ALEATORIA DE PRODUCTO */}
+            <div className="relative mx-auto -mt-3 flex w-full min-w-0 max-w-[540px] items-center justify-center self-start sm:mt-0 sm:self-center min-[900px]:col-start-2 min-[900px]:row-span-2">
+              <div className="absolute h-[75%] w-[75%] rounded-full bg-[#6d28d9]/25 blur-[90px]" />
+              <div className="absolute bottom-[8%] h-8 w-[62%] rounded-[50%] bg-black/50 blur-2xl" />
 
-              <div className="mt-12 flex items-center gap-4 border-t border-white/10 pt-6">
+              {heroProducts.length > 0 || loading ? (
+                <HeroProductImage products={heroProducts} loading={loading} />
+              ) : (
+                <img
+                  src={nerdBot}
+                  alt="Mascota de Nerdybles junto a una figura coleccionable"
+                  className="relative z-10 w-full max-w-[510px] object-contain drop-shadow-[0_25px_55px_rgba(91,33,190,0.3)]"
+                />
+              )}
+            </div>
+
+            {/* BOTONES: TERCER ELEMENTO DEL GRID */}
+            <div className="col-span-2 mt-3 flex flex-row justify-center gap-2 sm:col-span-1 sm:mt-9 sm:justify-start sm:gap-3 min-[900px]:col-start-1 min-[900px]:row-start-2">
+              <a
+                href="#colecciones"
+                className="inline-flex items-center justify-center gap-1 rounded-full bg-[#f6c945] px-3 py-2 text-[10px] font-extrabold text-[#211807] shadow-[0_10px_35px_rgba(246,201,69,0.16)] transition-all hover:-translate-y-1 hover:bg-[#ffda68] sm:gap-3 sm:px-7 sm:py-4 sm:text-sm"
+              >
+                Descubrir colecciones
+                <ArrowRight size={14} />
+              </a>
+
+              <a
+                href="#nosotros"
+                className="inline-flex items-center justify-center rounded-full border border-white/15 px-3 py-2 text-[10px] font-semibold text-white/80 transition-colors hover:border-white/35 hover:bg-white/5 hover:text-white sm:px-7 sm:py-4 sm:text-sm"
+              >
+                Conoce Nerdybles
+              </a>
+            </div>
+
+            <div className="mt-6 flex items-center gap-2 border-t border-white/10 pt-3 sm:mt-12 sm:gap-4 sm:pt-6 min-[900px]:col-start-1 min-[900px]:row-start-3">
                 <span className="h-1 w-10 rounded-full bg-[#a78bfa]" />
-                <p className="text-xs font-medium tracking-wide text-white/40">
+                <p className="text-[9px] font-medium tracking-wide text-white/40 sm:text-xs">
                   COLECCIONA LO QUE TE HACE ÚNICO
                 </p>
               </div>
-            </div>
 
-            <div className="relative mx-auto flex w-full max-w-[540px] items-center justify-center">
-              <div className="absolute h-[75%] w-[75%] rounded-full bg-[#6d28d9]/25 blur-[90px]" />
-              <div className="absolute bottom-[8%] h-8 w-[62%] rounded-[50%] bg-black/50 blur-2xl" />
-              <img
-                src={nerdBot}
-                alt="Mascota de Nerdybles junto a una figura coleccionable"
-                className="relative z-10 w-full max-w-[510px] drop-shadow-[0_25px_55px_rgba(91,33,182,0.3)]"
-              />
-              <div className="absolute right-1 top-[16%] hidden rounded-2xl border border-white/10 bg-[#211a30]/90 px-4 py-3 shadow-xl backdrop-blur sm:block">
-                <p className="text-[10px] font-bold tracking-[0.18em] text-[#f6c945]">
-                  HELLO, GEEK!
-                </p>
-                <p className="mt-1 text-xs text-white/65">Tu espacio coleccionista</p>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -160,16 +221,14 @@ function Home() {
                     <button
                       type="button"
                       onClick={() => scrollCategories(-1)}
-                      disabled={!canScrollCategoriesPrev}
                       aria-label="Ver categorías anteriores"
-                      className="flex size-10 items-center justify-center rounded-full border border-white/15 bg-[#171222] text-white transition-colors hover:border-[#a78bfa]/50 hover:bg-[#6f3abe] disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6c945]"
+                      className="flex size-10 items-center justify-center rounded-full border border-white/15 bg-[#171222] text-white transition-colors hover:border-[#a78bfa]/50 hover:bg-[#6f3abe] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6c945]"
                     >
                       <ChevronLeft size={20} />
                     </button>
                     <button
                       type="button"
                       onClick={() => scrollCategories(1)}
-                      disabled={!canScrollCategoriesNext}
                       aria-label="Ver más categorías"
                       className="flex size-10 items-center justify-center rounded-full border border-white/15 bg-[#171222] text-white transition-colors hover:border-[#a78bfa]/50 hover:bg-[#6f3abe] disabled:cursor-not-allowed disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6c945]"
                     >
@@ -201,7 +260,9 @@ function Home() {
             ) : (
               <div
                 ref={categoriesTrackRef}
-                onScroll={updateCategoriesControls}
+                onScroll={handleCategoriesScroll}
+                onTouchStart={handleCategoriesTouchStart}
+                onTouchEnd={handleCategoriesTouchEnd}
                 aria-label="Categorías disponibles"
                 className="flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               >
@@ -210,7 +271,7 @@ function Home() {
                     key={category.name}
                     data-category-card
                     to={`/tienda?categoria=${encodeURIComponent(category.name)}`}
-                    className="group w-[calc((100%-2rem)/3)] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#171222] transition-all duration-300 hover:-translate-y-1 hover:border-[#a78bfa]/45 hover:bg-[#1d172b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6c945] focus-visible:ring-offset-2 focus-visible:ring-offset-[#100d18] lg:w-[calc((100%-3rem)/4)]"
+                    className="group w-[calc((100%-2rem)/3)] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#171222] transition-all duration-300 hover:-translate-y-1 hover:border-[#a78bfa]/45 hover:bg-[#1d172b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6c945] focus-visible:ring-offset-2 focus-visible:ring-offset-[#100d18] lg:w-[calc((100%-3rem)/4)] [@media(orientation:landscape)_and_(min-width:600px)]:w-[calc((100%-3rem)/4)] [@media(orientation:portrait)_and_(min-width:600px)]:w-[calc((100%-2rem)/3)]"
                   >
                     <div className="relative aspect-[4/3] overflow-hidden bg-[#211a30]">
                       {category.imageUrl ? (
@@ -226,7 +287,7 @@ function Home() {
                         </div>
                       )}
                     </div>
-                    <h3 className="px-3 py-4 text-center text-base font-bold text-white transition-colors group-hover:text-[#c4b5fd] sm:text-lg">
+                    <h3 className="px-3 py-4 text-center text-base font-bold text-white transition-colors group-hover:text-[#c4b5fd] lg:text-lg">
                       {category.name}
                     </h3>
                   </Link>
@@ -271,7 +332,6 @@ function Home() {
               <MobileProductCarousel
                 products={newestProducts}
                 label="Novedades"
-                gridClassName="gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
               />
             )}
           </div>
@@ -325,11 +385,12 @@ function Home() {
               <MobileProductCarousel
                 products={catalog?.featured ?? []}
                 label="Productos destacados"
-                gridClassName="gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
               />
             )}
           </div>
         </section>
+
+        <InstagramFeed />
 
         <section id="nosotros" className="scroll-mt-20">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-20 sm:px-8 md:grid-cols-[0.7fr_1.3fr] md:items-center">

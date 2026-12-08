@@ -1,22 +1,34 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import ProductCard from "../components/ProductCard";
-import { useCatalog } from "../context/CatalogContext";
+import { useCatalog } from "../context/useCatalog";
+import type { Product } from "../types/product";
 
 type AvailabilityFilter = "Todos" | "Disponible" | "Agotado";
 
 const PAGE_SIZE = 12;
+const EMPTY_PRODUCTS: Product[] = [];
 
 function Shop() {
   const { catalog, loading, error } = useCatalog();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [search, setSearch] = useState("");
+  const search = searchParams.get("q") ?? "";
   const [brand, setBrand] = useState("Todas");
   const [availability, setAvailability] = useState<AvailabilityFilter>("Todos");
-  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const [pagination, setPagination] = useState({
+    filterKey: "",
+    count: PAGE_SIZE,
+  });
 
-  const products = catalog?.products ?? [];
+  const resetPagination = () => {
+    setPagination({
+      filterKey: "",
+      count: PAGE_SIZE,
+    });
+  };
+
+  const products = catalog?.products ?? EMPTY_PRODUCTS;
 
   const categories = catalog?.categories ?? [];
   const categoryNames = categories.map((item) => item.name);
@@ -25,6 +37,7 @@ function Shop() {
   const category = categoryNames.includes(requestedCategory) ? requestedCategory : "Todas";
 
   const updateCategory = (value: string) => {
+    resetPagination();
     const nextParams = new URLSearchParams(searchParams);
     if (value === "Todas") {
       nextParams.delete("categoria");
@@ -34,31 +47,40 @@ function Shop() {
     setSearchParams(nextParams);
   };
 
-  const brands = useMemo(
-    () => [...new Set(products.map((product) => product.brand).filter(Boolean))].sort(),
-    [products]
-  );
+ const brands = [
+    ...new Set(products.map((product) => product.brand).filter(Boolean)),
+  ].sort();
 
-  const filteredProducts = useMemo(() => {
+  const filteredProducts = products.filter((product) => {
     const normalizedSearch = search.trim().toLocaleLowerCase("es");
 
-    return products.filter((product) => {
-      const matchesSearch =
-        !normalizedSearch ||
-        [product.name, product.brand, product.collection, product.sku, product.category]
-          .some((value) => value.toLocaleLowerCase("es").includes(normalizedSearch));
-      const matchesCategory = category === "Todas" || product.category === category;
-      const matchesBrand = brand === "Todas" || product.brand === brand;
-      const matchesAvailability =
-        availability === "Todos" || product.availability === availability;
+    const matchesSearch =
+      !normalizedSearch ||
+      [
+        product.name,
+        product.sku,
+        product.brand,
+        product.line,
+        product.category,
+        product.number,
+        product.variant,
+        product.collection,
+        product.technicalDescription,
+        product.commercialDescription,
+      ].some((value) => value.toLocaleLowerCase("es").includes(normalizedSearch));
 
-      return matchesSearch && matchesCategory && matchesBrand && matchesAvailability;
-    });
-  }, [products, search, category, brand, availability]);
+    const matchesCategory = category === "Todas" || product.category === category;
+    const matchesBrand = brand === "Todas" || product.brand === brand;
+    const matchesAvailability =
+      availability === "Todos" || product.availability === availability;
 
-  useEffect(() => {
-    setVisibleCount(PAGE_SIZE);
-  }, [search, category, brand, availability]);
+    return matchesSearch && matchesCategory && matchesBrand && matchesAvailability;
+  });
+
+  const filterKey = JSON.stringify([search, category, brand, availability]);
+
+  const visibleCount =
+    pagination.filterKey === filterKey ? pagination.count : PAGE_SIZE;
 
   const visibleProducts = filteredProducts.slice(0, visibleCount);
   const hasMoreProducts = visibleCount < filteredProducts.length;
@@ -67,10 +89,10 @@ function Shop() {
     search !== "" || category !== "Todas" || brand !== "Todas" || availability !== "Todos";
 
   const clearFilters = () => {
-    setSearch("");
     setSearchParams({});
     setBrand("Todas");
     setAvailability("Todos");
+    resetPagination();
   };
 
   return (
@@ -121,8 +143,18 @@ function Shop() {
               <input
                 type="search"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar por nombre, colección o SKU..."
+                onChange={(event) => {
+                  const nextParams = new URLSearchParams(searchParams);
+                  const value = event.target.value;
+                  if (value) {
+                    nextParams.set("q", value);
+                  } else {
+                    nextParams.delete("q");
+                  }
+                  setSearchParams(nextParams, { replace: true });
+                  resetPagination();
+                }}
+                placeholder="Buscar por nombre, marca, colección, referencia o descripción..."
                 className="w-full rounded-xl border border-white/10 bg-[#100d18] py-3 pl-11 pr-4 text-sm text-white outline-none transition-colors placeholder:text-white/30 focus:border-[#a78bfa]"
               />
             </label>
@@ -143,7 +175,10 @@ function Shop() {
               <span className="mb-1.5 block text-xs font-semibold text-white/45">Marca</span>
               <select
                 value={brand}
-                onChange={(event) => setBrand(event.target.value)}
+                onChange={(event) => {
+                  setBrand(event.target.value);
+                  resetPagination();
+                }}
                 className="w-full rounded-xl border border-white/10 bg-[#100d18] px-3 py-3 text-sm text-white outline-none focus:border-[#a78bfa]"
               >
                 <option value="Todas">Todas las marcas</option>
@@ -155,7 +190,10 @@ function Shop() {
               <span className="mb-1.5 block text-xs font-semibold text-white/45">Disponibilidad</span>
               <select
                 value={availability}
-                onChange={(event) => setAvailability(event.target.value as AvailabilityFilter)}
+                onChange={(event) => {
+                  setAvailability(event.target.value as AvailabilityFilter);
+                  resetPagination();
+                }}
                 className="w-full rounded-xl border border-white/10 bg-[#100d18] px-3 py-3 text-sm text-white outline-none focus:border-[#a78bfa]"
               >
                 <option value="Todos">Cualquier estado</option>
@@ -202,9 +240,9 @@ function Shop() {
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4 xl:gap-5 [@media(orientation:landscape)_and_(min-width:600px)]:grid-cols-4 [@media(orientation:portrait)_and_(min-width:600px)]:!grid-cols-3">
               {visibleProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+                <ProductCard key={product.id} product={product} variant="compact" />
               ))}
             </div>
 
@@ -215,7 +253,12 @@ function Shop() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => setVisibleCount((current) => current + PAGE_SIZE)}
+                  onClick={() =>
+                    setPagination({
+                      filterKey,
+                      count: visibleCount + PAGE_SIZE,
+                    })
+                  }
                   className="min-h-11 rounded-full border border-[#a78bfa]/40 bg-[#a78bfa]/10 px-7 py-3 text-sm font-bold text-[#ddd0ff] transition-colors hover:border-[#a78bfa] hover:bg-[#a78bfa]/20 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#f6c945]"
                 >
                   Ver más productos
