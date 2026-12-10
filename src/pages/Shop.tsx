@@ -32,6 +32,9 @@ function Shop() {
 
   const categories = catalog?.categories ?? [];
   const categoryNames = categories.map((item) => item.name);
+  const filterCategoryNames = categories
+    .filter((item) => item.showInFilters)
+    .map((item) => item.name);
 
   const requestedCategory = searchParams.get("categoria") ?? "Todas";
   const category = categoryNames.includes(requestedCategory) ? requestedCategory : "Todas";
@@ -167,7 +170,7 @@ function Shop() {
                 className="w-full rounded-xl border border-white/10 bg-[#100d18] px-3 py-3 text-sm text-white outline-none focus:border-[#a78bfa]"
               >
                 <option value="Todas">Todas las categorías</option>
-                {categoryNames.map((item) => <option key={item} value={item}>{item}</option>)}
+                {filterCategoryNames.map((item) => <option key={item} value={item}>{item}</option>)}
               </select>
             </label>
 

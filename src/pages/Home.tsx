@@ -37,7 +37,9 @@ function Home() {
     [catalog?.products]
   );
 
-  const categories = catalog?.categories ?? [];
+  const categories = (catalog?.categories ?? []).filter(
+    (category) => category.showInWeb
+  );
   const categoriesTrackRef = useRef<HTMLDivElement>(null);
   const categoriesTouchStartXRef = useRef<number | null>(null);
   const categoriesTouchStartScrollLeftRef = useRef<number | null>(null);
@@ -273,13 +275,13 @@ function Home() {
                     to={`/tienda?categoria=${encodeURIComponent(category.name)}`}
                     className="group w-[calc((100%-2rem)/3)] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/10 bg-[#171222] transition-all duration-300 hover:-translate-y-1 hover:border-[#a78bfa]/45 hover:bg-[#1d172b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6c945] focus-visible:ring-offset-2 focus-visible:ring-offset-[#100d18] lg:w-[calc((100%-3rem)/4)] [@media(orientation:landscape)_and_(min-width:600px)]:w-[calc((100%-3rem)/4)] [@media(orientation:portrait)_and_(min-width:600px)]:w-[calc((100%-2rem)/3)]"
                   >
-                    <div className="relative aspect-[4/3] overflow-hidden bg-[#211a30]">
+                    <div className="relative aspect-square overflow-hidden bg-[#211a30]">
                       {category.imageUrl ? (
                         <img
                           src={category.imageUrl}
                           alt={category.name}
                           loading="lazy"
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-[#a78bfa]/60">
@@ -287,11 +289,19 @@ function Home() {
                         </div>
                       )}
                     </div>
-                    <h3 className="px-3 py-4 text-center text-base font-bold text-white transition-colors group-hover:text-[#c4b5fd] lg:text-lg">
-                      {category.name}
-                    </h3>
                   </Link>
                 ))}
+              </div>
+            )}
+            {categories.length > 0 && (
+              <div className="mt-7 flex justify-center sm:justify-end">
+                <Link
+                  to="/categorias"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#a78bfa]/40 bg-[#a78bfa]/10 px-6 py-3 text-sm font-bold text-[#ddd0ff] transition-all hover:-translate-y-0.5 hover:border-[#a78bfa] hover:bg-[#a78bfa]/20 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#f6c945]"
+                >
+                  Ver todas las categorías
+                  <ArrowRight size={16} />
+                </Link>
               </div>
             )}
           </div>
