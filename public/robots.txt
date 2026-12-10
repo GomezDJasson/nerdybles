@@ -1,6 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /carrito
-Disallow: /checkout
 
 Sitemap: https://nerdybles.vercel.app/sitemap.xml
