@@ -59,6 +59,7 @@ function Categories() {
               <Link
                 key={category.name}
                 to={`/tienda?categoria=${encodeURIComponent(category.name)}`}
+                aria-label={`Ver categoría ${category.name}`}
                 className="group overflow-hidden rounded-2xl border border-white/10 bg-[#171222] transition-all duration-300 hover:-translate-y-1 hover:border-[#a78bfa]/45 hover:bg-[#1d172b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6c945] focus-visible:ring-offset-2 focus-visible:ring-offset-[#100d18]"
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-[#211a30]">
@@ -74,12 +75,6 @@ function Categories() {
                       <ImageOff size={34} strokeWidth={1.5} aria-hidden="true" />
                     </div>
                   )}
-                </div>
-                <div className="flex items-center justify-between gap-2 px-3 py-4 sm:px-4">
-                  <h2 className="text-sm font-bold text-white transition-colors group-hover:text-[#c4b5fd] sm:text-base">
-                    {category.name}
-                  </h2>
-                  <ArrowRight size={16} className="shrink-0 text-[#a78bfa] transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </div>
               </Link>
             ))}
