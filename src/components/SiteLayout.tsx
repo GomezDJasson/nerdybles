@@ -133,12 +133,20 @@ function SiteLayout() {
                 <div className="absolute left-0 top-full z-50 mt-3 min-w-48 rounded-xl border border-white/10 bg-[#171222] p-2 shadow-2xl">
                   <Link
                     to="/tienda"
+                    onClick={(event) => {
+                      const dropdown = event.currentTarget.closest("details");
+                      if (dropdown) dropdown.open = false;
+                    }}
                     className="block rounded-lg px-3 py-2.5 text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white"
                   >
                     Ver productos
                   </Link>
                   <Link
                     to="/categorias"
+                    onClick={(event) => {
+                      const dropdown = event.currentTarget.closest("details");
+                      if (dropdown) dropdown.open = false;
+                    }}
                     className="block rounded-lg px-3 py-2.5 text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white"
                   >
                     Categorías
