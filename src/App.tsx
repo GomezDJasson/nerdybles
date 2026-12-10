@@ -6,6 +6,7 @@ import { CatalogProvider } from "./context/CatalogContext";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Contact from "./pages/Contact";
+import Categories from "./pages/Categories";
 import Home from "./pages/Home";
 import ProductDetail from "./pages/ProductDetail";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
@@ -32,6 +33,7 @@ function App() {
             <Route element={<SiteLayout />}>
               <Route path="/" element={<Home />} />
               <Route path="/tienda" element={<Shop />} />
+              <Route path="/categorias" element={<Categories />} />
               <Route path="/contacto" element={<Contact />} />
               <Route path="/politica-de-tratamiento-de-datos" element={<PrivacyPolicy />} />
               <Route path="/terminos-y-condiciones" element={<TermsAndConditions />} />
