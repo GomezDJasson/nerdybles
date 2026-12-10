@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useNavigate } from "react-router-dom";
-import { Menu, MessageCircle, Search, ShoppingCart, X } from "lucide-react";
+import { ChevronDown, Menu, MessageCircle, Search, ShoppingCart, X } from "lucide-react";
 import SocialIcon, { type SocialNetwork } from "./SocialIcon";
 import { useCart } from "../context/useCart";
 import { useCatalog } from "../context/useCatalog";
@@ -8,7 +8,6 @@ import nerdBot from "../../nerdbot.png";
 
 const navigation = [
   { label: "Inicio", to: "/" },
-  { label: "Tienda", to: "/tienda" },
   { label: "Contacto", to: "/contacto" },
 ];
 
@@ -126,6 +125,26 @@ function SiteLayout() {
                   {item.label}
                 </Link>
               ))}
+              <details className="group relative">
+                <summary className="flex cursor-pointer list-none items-center gap-1 text-sm font-medium text-white/65 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f6c945] [&::-webkit-details-marker]:hidden">
+                  Tienda
+                  <ChevronDown size={15} className="transition-transform group-open:rotate-180" />
+                </summary>
+                <div className="absolute left-0 top-full z-50 mt-3 min-w-48 rounded-xl border border-white/10 bg-[#171222] p-2 shadow-2xl">
+                  <Link
+                    to="/tienda"
+                    className="block rounded-lg px-3 py-2.5 text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white"
+                  >
+                    Ver productos
+                  </Link>
+                  <Link
+                    to="/categorias"
+                    className="block rounded-lg px-3 py-2.5 text-sm text-white/75 transition-colors hover:bg-white/5 hover:text-white"
+                  >
+                    Categorías
+                  </Link>
+                </div>
+              </details>
             </nav>
             <div className="relative">
               <button
@@ -262,6 +281,28 @@ function SiteLayout() {
                 {item.label}
               </Link>
             ))}
+            <details className="group">
+              <summary className="flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-3 text-sm font-medium text-white/75 transition-colors hover:bg-white/5 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6c945] [&::-webkit-details-marker]:hidden">
+                Tienda
+                <ChevronDown size={16} className="transition-transform group-open:rotate-180" />
+              </summary>
+              <div className="ml-3 border-l border-white/10 pl-3">
+                <Link
+                  to="/tienda"
+                  onClick={closeMenu}
+                  className="block rounded-lg px-3 py-2.5 text-sm text-white/60 transition-colors hover:bg-white/5 hover:text-white"
+                >
+                  Ver productos
+                </Link>
+                <Link
+                  to="/categorias"
+                  onClick={closeMenu}
+                  className="block rounded-lg px-3 py-2.5 text-sm text-white/60 transition-colors hover:bg-white/5 hover:text-white"
+                >
+                  Categorías
+                </Link>
+              </div>
+            </details>
           </nav>
         )}
       </header>
