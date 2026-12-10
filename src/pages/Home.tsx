@@ -296,6 +296,17 @@ function Home() {
                 ))}
               </div>
             )}
+            {categories.length > 0 && (
+              <div className="mt-7 flex justify-center sm:justify-end">
+                <Link
+                  to="/categorias"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#a78bfa]/40 bg-[#a78bfa]/10 px-6 py-3 text-sm font-bold text-[#ddd0ff] transition-all hover:-translate-y-0.5 hover:border-[#a78bfa] hover:bg-[#a78bfa]/20 focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-[#f6c945]"
+                >
+                  Ver todas las categorías
+                  <ArrowRight size={16} />
+                </Link>
+              </div>
+            )}
           </div>
         </section>
 
