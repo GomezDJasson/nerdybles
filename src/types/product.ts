@@ -25,6 +25,8 @@ export interface CatalogCategory {
   name: string;
   order: number;
   imageUrl: string;
+  showInWeb: boolean;
+  showInFilters: boolean;
 }
 
 export interface CatalogResponse {
