@@ -28,8 +28,8 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <SeoManager />
       <CatalogProvider>
+        <SeoManager />
         <CartProvider>
           <Routes>
             <Route element={<SiteLayout />}>
