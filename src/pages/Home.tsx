@@ -37,7 +37,9 @@ function Home() {
     [catalog?.products]
   );
 
-  const categories = catalog?.categories ?? [];
+  const categories = (catalog?.categories ?? []).filter(
+    (category) => category.showInWeb
+  );
   const categoriesTrackRef = useRef<HTMLDivElement>(null);
   const categoriesTouchStartXRef = useRef<number | null>(null);
   const categoriesTouchStartScrollLeftRef = useRef<number | null>(null);
