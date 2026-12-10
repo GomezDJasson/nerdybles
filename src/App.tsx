@@ -12,6 +12,7 @@ import ProductDetail from "./pages/ProductDetail";
 import PrivacyPolicy from "./pages/PrivacyPolicy";
 import TermsAndConditions from "./pages/TermsAndConditions";
 import Shop from "./pages/Shop";
+import SeoManager from "./components/SeoManager";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -27,6 +28,7 @@ function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <SeoManager />
       <CatalogProvider>
         <CartProvider>
           <Routes>
