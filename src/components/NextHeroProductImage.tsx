@@ -84,9 +84,12 @@ function getRandomSelection(
 }
 
 function HeroProductImage({ products, loading }: HeroProductImageProps) {
-  const [selection, setSelection] = useState<ProductSelection | null>(
-    readStoredSelection
-  );
+  const [selection, setSelection] = useState<ProductSelection | null>(null);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Restauramos la selección del navegador después de hidratar.
+    setSelection(readStoredSelection());
+  }, []);
 
   const savedProduct =
     !loading && isFreshSelection(selection)
