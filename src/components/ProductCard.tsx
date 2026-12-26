@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, ShoppingCart, Sparkles } from "lucide-react";
-import Link from "next/link";
+import { Link } from "react-router-dom";
 import { useCart } from "../context/useCart";
 import type { Product } from "../types/product";
 
@@ -37,7 +37,7 @@ function ProductCard({ product, variant = "default" }: ProductCardProps) {
   return (
     <article className="group min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#171222] transition-all duration-300 hover:-translate-y-1 hover:border-[#a78bfa]/40">
       <Link
-        href={`/producto/${encodeURIComponent(product.id)}`}
+        to={`/producto/${encodeURIComponent(product.id)}`}
         className="block focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-[#f6c945]"
         aria-label={`Ver detalles de ${product.name}`}
       >
