@@ -6,7 +6,13 @@ import reactRefresh from "eslint-plugin-react-refresh";
 
 export default tseslint.config(
   {
-    ignores: ["dist/**", "node_modules/**"],
+    ignores: [
+      "dist/**",
+      "node_modules/**",
+      ".next/**",
+      "out/**",
+      "build/**",
+    ],
   },
   {
     files: ["**/*.{js,jsx,ts,tsx}"],
@@ -37,6 +43,12 @@ export default tseslint.config(
         ...globals.node,
         ...globals.browser,
       },
+    },
+  },
+  {
+    files: ["src/app/**/*.{js,jsx,ts,tsx}"],
+    rules: {
+      "react-refresh/only-export-components": "off",
     },
   },
 );

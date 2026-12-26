@@ -5,3 +5,8 @@ dist
 .env.*
 !.env.example
 *.local
+# Next.js
+.next/
+out/
+# TypeScript
+*.tsbuildinfo

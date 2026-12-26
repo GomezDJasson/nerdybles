@@ -3,17 +3,17 @@ import { BrowserRouter, Route, Routes, useLocation } from "react-router-dom";
 import SiteLayout from "./components/SiteLayout";
 import { CartProvider } from "./context/CartContext";
 import { CatalogProvider } from "./context/CatalogContext";
-import Cart from "./pages/Cart";
-import Checkout from "./pages/Checkout";
-import Contact from "./pages/Contact";
-import Categories from "./pages/Categories";
-import Home from "./pages/Home";
-import ProductDetail from "./pages/ProductDetail";
-import PrivacyPolicy from "./pages/PrivacyPolicy";
-import TermsAndConditions from "./pages/TermsAndConditions";
-import Shop from "./pages/Shop";
+import Cart from "./legacy-pages/Cart";
+import Checkout from "./legacy-pages/Checkout";
+import Contact from "./legacy-pages/Contact";
+import Categories from "./legacy-pages/Categories";
+import Home from "./legacy-pages/Home";
+import ProductDetail from "./legacy-pages/ProductDetail";
+import PrivacyPolicy from "./legacy-pages/PrivacyPolicy";
+import TermsAndConditions from "./legacy-pages/TermsAndConditions";
+import Shop from "./legacy-pages/Shop";
 import SeoManager from "./components/SeoManager";
-import NotFound from "./pages/NotFound";
+import NotFound from "./legacy-pages/NotFound";
 
 function ScrollToTop() {
   const { pathname } = useLocation();
