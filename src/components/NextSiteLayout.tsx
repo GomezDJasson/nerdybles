@@ -92,7 +92,7 @@ export default function NextSiteLayout({
     if (!searchOpen) return;
 
     const visibleInput = Array.from(
-      headerRef.current?.querySelectorAll("input[type='search']") ?? [],
+      headerRef.current?.querySelectorAll<HTMLInputElement>("input[type='search']") ?? [],
     ).find((input) => input.getClientRects().length > 0);
 
     visibleInput?.focus();
