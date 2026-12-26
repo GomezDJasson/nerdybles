@@ -116,11 +116,6 @@ export default function NextSiteLayout({
     };
   }, [searchOpen]);
 
-  useEffect(() => {
-    setMenuOpen(false);
-    setSearchOpen(false);
-  }, [pathname]);
-
   const closeMenu = () => setMenuOpen(false);
 
   const openProduct = (productId: string) => {
