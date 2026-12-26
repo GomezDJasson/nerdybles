@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, ImageOff, Sparkles } from "lucide-react";
-import MobileProductCarousel from "../components/MobileProductCarousel";
-import HeroProductImage from "../components/HeroProductImage";
+import MobileProductCarousel from "../components/NextMobileProductCarousel";
+import HeroProductImage from "../components/NextHeroProductImage";
 import InstagramFeed from "../components/InstagramFeed";
 import Link from "next/link";
 import { useCatalog } from "../context/useCatalog";
