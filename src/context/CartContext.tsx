@@ -41,7 +41,8 @@ function readStoredCart(): StoredCartItem[] {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const { catalog } = useCatalog();
-  const [storedItems, setStoredItems] = useState<StoredCartItem[]>(readStoredCart);
+  const [storedItems, setStoredItems] = useState<StoredCartItem[]>([]);
+  const [isHydrated, setIsHydrated] = useState(false);
 
   const items = useMemo<CartItem[]>(
     () =>
@@ -54,13 +55,21 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Recuperamos el carrito del navegador después de la hidratación.
+    setStoredItems(readStoredCart());
+    setIsHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!isHydrated) return;
+
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(storedItems));
     } catch {
       // El carrito seguirá funcionando durante la sesión aunque el navegador
       // no permita guardar datos localmente.
     }
-  }, [storedItems]);
+  }, [storedItems, isHydrated]);
 
   const addItem = (product: Product): AddItemResult => {
     if (product.availability !== "Disponible" || product.stock <= 0) {
