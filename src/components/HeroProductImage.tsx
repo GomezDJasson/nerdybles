@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import type { Product } from "../types/product";
 
 const ROTATION_INTERVAL = 12 * 60 * 60 * 1000;
@@ -156,7 +156,7 @@ function HeroProductImage({ products, loading }: HeroProductImageProps) {
 
   return (
     <Link
-      to={`/producto/${encodeURIComponent(productId)}`}
+      href={`/producto/${encodeURIComponent(productId)}`}
       aria-label={`Ver producto: ${productName}`}
       className="relative z-10 flex h-[230px] w-full max-w-[510px] items-center justify-center rounded-3xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#f6c945] sm:h-[400px]"
     >
