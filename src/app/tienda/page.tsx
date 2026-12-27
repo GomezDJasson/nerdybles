@@ -6,6 +6,9 @@ export const metadata: Metadata = {
   title: "Tienda | Figuras y coleccionables Nerdybles",
   description:
     "Explora el catálogo de Nerdybles. Busca figuras y coleccionables por categoría, marca y disponibilidad.",
+  alternates: {
+    canonical: "/tienda",
+  },
 };
 
 function ShopFallback() {
