@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import PrivacyPolicy from "../../../legacy-pages/PrivacyPolicy";
+import PrivacyPolicy from "../../legacy-pages/PrivacyPolicy";
 
 export const metadata: Metadata = {
   title: "Política de Tratamiento de Datos | Nerdybles",
