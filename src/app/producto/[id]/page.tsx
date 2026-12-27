@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { getFreshCatalog } from "../../../services/catalog";
 import ProductDetailClient from "./ProductDetailClient";
 
@@ -45,23 +46,33 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
-  let productSchema: Record<string, unknown> | null = null;
+  let product: Awaited<ReturnType<typeof getFreshCatalog>>["products"][number] | undefined;
+  let catalogLoaded = false;
 
   try {
     const catalog = await getFreshCatalog();
-    const product = catalog.products.find((item) => item.id === id);
 
-    if (product) {
-      const description =
-        product.commercialDescription ||
-        product.technicalDescription ||
-        `Conoce ${product.name} en Nerdybles.`;
+    if (catalog.success && Array.isArray(catalog.products)) {
+      catalogLoaded = true;
+      product = catalog.products.find((item) => item.id === id);
+    }
+  } catch {
+    // Si el catálogo no responde, el componente cliente conserva su estado de error.
+  }
 
-      productSchema = {
+  if (catalogLoaded && !product) {
+    notFound();
+  }
+
+  const productSchema = product
+    ? {
         "@context": "https://schema.org",
         "@type": "Product",
         name: product.name,
-        description,
+        description:
+          product.commercialDescription ||
+          product.technicalDescription ||
+          `Conoce ${product.name} en Nerdybles.`,
         sku: product.sku,
         ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
         ...(product.category ? { category: product.category } : {}),
@@ -72,7 +83,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           priceCurrency: "COP",
           price: product.price,
           availability:
-            product.availability === "Disponible"
+            product.availability === "Disponible" && product.stock > 0
               ? "https://schema.org/InStock"
               : "https://schema.org/OutOfStock",
           seller: {
@@ -81,11 +92,8 @@ export default async function ProductPage({ params }: ProductPageProps) {
             url: "https://nerdybles.vercel.app",
           },
         },
-      };
-    }
-  } catch {
-    // El detalle del producto conserva su carga desde el cliente.
-  }
+      }
+    : null;
 
   const serializedSchema = productSchema
     ? JSON.stringify(productSchema).replace(/</g, "\\u003c")
