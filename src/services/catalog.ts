@@ -16,6 +16,12 @@ export function getCatalog(): Promise<CatalogResponse> {
   return catalogRequest;
 }
 
+// Se usa desde Server Components para que los metadatos no dependan
+// de una promesa compartida que podría conservar datos antiguos.
+export function getFreshCatalog(): Promise<CatalogResponse> {
+  return fetchCatalog();
+}
+
 async function fetchCatalog(): Promise<CatalogResponse> {
   const response = await fetch(CATALOG_API_URL, {
     method: "GET",
