@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getCatalog } from "../../../services/catalog";
+import { getFreshCatalog } from "../../../services/catalog";
 import ProductDetailClient from "./ProductDetailClient";
 
 interface ProductPageProps {
@@ -10,7 +10,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const { id } = await params;
 
   try {
-    const catalog = await getCatalog();
+    const catalog = await getFreshCatalog();
     const product = catalog.products.find((item) => item.id === id);
 
     if (product) {
