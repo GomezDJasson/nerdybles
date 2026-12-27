@@ -7,10 +7,14 @@ import HeroProductImage from "../components/NextHeroProductImage";
 import InstagramFeed from "../components/InstagramFeed";
 import Link from "next/link";
 import { useCatalog } from "../context/useCatalog";
+import type { CatalogResponse } from "../types/product";
 import nerdBot from "../../nerdbot.png";
 
-function Home() {
-  const { catalog, loading, error } = useCatalog();
+function Home({ initialCatalog }: { initialCatalog: CatalogResponse | null }) {
+  const context = useCatalog();
+  const catalog = initialCatalog ?? context.catalog;
+  const loading = !initialCatalog && context.loading;
+  const error = initialCatalog ? null : context.error;
 
   const newestProducts = useMemo(
     () =>
