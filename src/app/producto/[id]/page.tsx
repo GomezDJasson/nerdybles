@@ -45,5 +45,61 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
-  return <ProductDetailClient id={id} />;
+  let productSchema: Record<string, unknown> | null = null;
+
+  try {
+    const catalog = await getFreshCatalog();
+    const product = catalog.products.find((item) => item.id === id);
+
+    if (product) {
+      const description =
+        product.commercialDescription ||
+        product.technicalDescription ||
+        `Conoce ${product.name} en Nerdybles.`;
+
+      productSchema = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        name: product.name,
+        description,
+        sku: product.sku,
+        ...(product.brand ? { brand: { "@type": "Brand", name: product.brand } } : {}),
+        ...(product.category ? { category: product.category } : {}),
+        ...(product.images.main ? { image: [product.images.main] } : {}),
+        offers: {
+          "@type": "Offer",
+          url: `https://nerdybles.vercel.app/producto/${encodeURIComponent(product.id)}`,
+          priceCurrency: "COP",
+          price: product.price,
+          availability:
+            product.availability === "Disponible"
+              ? "https://schema.org/InStock"
+              : "https://schema.org/OutOfStock",
+          seller: {
+            "@type": "Organization",
+            name: "Nerdybles",
+            url: "https://nerdybles.vercel.app",
+          },
+        },
+      };
+    }
+  } catch {
+    // El detalle del producto conserva su carga desde el cliente.
+  }
+
+  const serializedSchema = productSchema
+    ? JSON.stringify(productSchema).replace(/</g, "\\u003c")
+    : null;
+
+  return (
+    <>
+      {serializedSchema && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializedSchema }}
+        />
+      )}
+      <ProductDetailClient id={id} />
+    </>
+  );
 }
