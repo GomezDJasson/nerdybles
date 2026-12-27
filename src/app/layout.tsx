@@ -21,6 +21,34 @@ export const metadata: Metadata = {
   },
 };
 
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://nerdybles.vercel.app/#organization",
+      name: "Nerdybles",
+      url: "https://nerdybles.vercel.app/",
+      description: "Tienda de coleccionables Nerdybles.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://nerdybles.vercel.app/#website",
+      name: "Nerdybles",
+      url: "https://nerdybles.vercel.app/",
+      inLanguage: "es-CO",
+      publisher: {
+        "@id": "https://nerdybles.vercel.app/#organization",
+      },
+    },
+  ],
+};
+
+const serializedStructuredData = JSON.stringify(structuredData).replace(
+  /</g,
+  "\\u003c",
+);
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -29,6 +57,10 @@ export default function RootLayout({
   return (
     <html lang="es">
       <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializedStructuredData }}
+        />
         <Providers>
           <NextSiteLayout>{children}</NextSiteLayout>
         </Providers>
