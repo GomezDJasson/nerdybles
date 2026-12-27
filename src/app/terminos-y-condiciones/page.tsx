@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import TermsAndConditions from "../../../legacy-pages/TermsAndConditions";
+import TermsAndConditions from "../../legacy-pages/TermsAndConditions";
 
 export const metadata: Metadata = {
   title: "Términos y Condiciones de Compra | Nerdybles",
