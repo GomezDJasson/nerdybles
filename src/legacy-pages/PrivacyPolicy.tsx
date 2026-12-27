@@ -1,5 +1,3 @@
-import { Link } from "react-router-dom";
-
 const sections = [
   {
     title: "1. Responsable del tratamiento",
@@ -148,9 +146,9 @@ function PrivacyPolicy() {
   return (
     <main className="min-h-[70vh]">
       <div className="mx-auto max-w-4xl px-5 pb-16 pt-12 sm:px-8 sm:pb-20 sm:pt-16">
-        <Link to="/" className="inline-flex items-center gap-2 text-sm font-semibold text-white/55 transition-colors hover:text-[#c4b5fd]">
+        <a href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-white/55 transition-colors hover:text-[#c4b5fd]">
           <span aria-hidden="true">←</span> Volver al inicio
-        </Link>
+        </a>
 
         <header className="mt-8 border-b border-white/10 pb-8">
           <p className="text-xs font-bold tracking-[0.2em] text-[#a78bfa]">INFORMACIÓN LEGAL</p>
