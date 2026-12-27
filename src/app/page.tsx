@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Nerdybles | Figuras y coleccionables",
   description:
     "Descubre figuras, personajes y objetos coleccionables en Nerdybles. Explora novedades, categorías y productos destacados.",
+  alternates: {
+    canonical: "/",
+  },
 };
 
 export default function HomePage() {
