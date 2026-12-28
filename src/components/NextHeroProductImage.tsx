@@ -134,7 +134,12 @@ function HeroProductImage({ products, loading }: HeroProductImageProps) {
     : undefined;
 
   useEffect(() => {
-    if (loading || !effectiveSelection || !selectedProduct) return;
+    if (
+      loading ||
+      !effectiveSelection ||
+      !selectedProduct ||
+      effectiveSelection.selectedAt === 0
+    ) return;
 
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(effectiveSelection));
