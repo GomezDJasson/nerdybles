@@ -3,9 +3,17 @@
 import { ArrowRight, ImageOff, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useCatalog } from "../../context/useCatalog";
+import type { CatalogResponse } from "../../types/product";
 
-export default function CategoriesPageClient() {
-  const { catalog, loading, error } = useCatalog();
+export default function CategoriesPageClient({
+  initialCatalog,
+}: {
+  initialCatalog: CatalogResponse | null;
+}) {
+  const context = useCatalog();
+  const catalog = initialCatalog ?? context.catalog;
+  const loading = !initialCatalog && context.loading;
+  const error = initialCatalog ? null : context.error;
   const categories = (catalog?.categories ?? []).filter(
     (category) => category.showInFilters
   );
