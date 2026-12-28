@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import ShopPageClient from "./ShopPageClient";
+import { getFreshCatalog } from "../../services/catalog";
 
 export const metadata: Metadata = {
   title: "Tienda | Figuras y coleccionables Nerdybles",
@@ -21,10 +22,12 @@ function ShopFallback() {
   );
 }
 
-export default function ShopPage() {
+export default async function ShopPage() {
+  const initialCatalog = await getFreshCatalog().catch(() => null);
+
   return (
     <Suspense fallback={<ShopFallback />}>
-      <ShopPageClient />
+      <ShopPageClient initialCatalog={initialCatalog} />
     </Suspense>
   );
 }
