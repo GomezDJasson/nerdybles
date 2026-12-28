@@ -87,9 +87,10 @@ function HeroProductImage({ products, loading }: HeroProductImageProps) {
   const [selection, setSelection] = useState<ProductSelection | null>(null);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- Restauramos la selección del navegador después de hidratar.
-    setSelection(readStoredSelection());
-  }, []);
+    // La selección aleatoria y el acceso a localStorage ocurren después de hidratar.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Restauramos o elegimos el producto en el navegador.
+    setSelection(readStoredSelection() ?? getRandomSelection(products));
+  }, [products]);
 
   const savedProduct =
     !loading && isFreshSelection(selection)
@@ -98,8 +99,18 @@ function HeroProductImage({ products, loading }: HeroProductImageProps) {
 
   const fallbackSelection = useMemo(() => {
     if (loading || savedProduct) return null;
-    return getRandomSelection(products, selection?.productId);
-  }, [loading, products, savedProduct, selection?.productId]);
+
+    // El primer producto es una selección estable para SSR e hidratación.
+    const product = products[0];
+    if (!product) return null;
+
+    return {
+      productId: product.id,
+      productName: product.name,
+      imageUrl: product.images.main,
+      selectedAt: 0,
+    };
+  }, [loading, products, savedProduct]);
 
   const effectiveSelection = useMemo(() => {
     if (loading) {
