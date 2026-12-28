@@ -5,15 +5,22 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import NextProductCard from "../../components/NextProductCard";
 import { useCatalog } from "../../context/useCatalog";
-import type { Product } from "../../types/product";
+import type { CatalogResponse, Product } from "../../types/product";
 
 type AvailabilityFilter = "Todos" | "Disponible" | "Agotado";
 
 const PAGE_SIZE = 12;
 const EMPTY_PRODUCTS: Product[] = [];
 
-export default function ShopPageClient() {
-  const { catalog, loading, error } = useCatalog();
+export default function ShopPageClient({
+  initialCatalog,
+}: {
+  initialCatalog: CatalogResponse | null;
+}) {
+  const context = useCatalog();
+  const catalog = initialCatalog ?? context.catalog;
+  const loading = !initialCatalog && context.loading;
+  const error = initialCatalog ? null : context.error;
   const router = useRouter();
   const searchParams = useSearchParams();
   const search = searchParams.get("q") ?? "";
