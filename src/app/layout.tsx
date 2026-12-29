@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Providers from "./providers";
 import NextSiteLayout from "../components/NextSiteLayout";
+import { getServerCatalog } from "../services/server-catalog";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://nerdybles.vercel.app"),
@@ -49,7 +50,7 @@ const serializedStructuredData = JSON.stringify(structuredData).replace(
   "\\u003c",
 );
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -61,7 +62,7 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: serializedStructuredData }}
         />
-        <Providers>
+        <Providers initialCatalog={initialCatalog}>
           <NextSiteLayout>{children}</NextSiteLayout>
         </Providers>
       </body>
