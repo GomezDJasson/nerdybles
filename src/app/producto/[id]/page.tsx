@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getFreshCatalog } from "../../../services/catalog";
+import { getServerCatalog } from "../../../services/server-catalog";
 import ProductDetailClient from "./ProductDetailClient";
 
 interface ProductPageProps {
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const { id } = await params;
 
   try {
-    const catalog = await getFreshCatalog();
+    const catalog = await getServerCatalog();
     const product = catalog.products.find((item) => item.id === id);
 
     if (product) {
@@ -46,11 +46,11 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
 
 export default async function ProductPage({ params }: ProductPageProps) {
   const { id } = await params;
-  let product: Awaited<ReturnType<typeof getFreshCatalog>>["products"][number] | undefined;
+  let product: Awaited<ReturnType<typeof getServerCatalog>>["products"][number] | undefined;
   let catalogLoaded = false;
 
   try {
-    const catalog = await getFreshCatalog();
+    const catalog = await getServerCatalog();
 
     if (catalog.success && Array.isArray(catalog.products)) {
       catalogLoaded = true;
@@ -107,7 +107,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
           dangerouslySetInnerHTML={{ __html: serializedSchema }}
         />
       )}
-      <ProductDetailClient id={id} />
+      <ProductDetailClient id={id} initialProduct={product ?? null} />
     </>
   );
 }
