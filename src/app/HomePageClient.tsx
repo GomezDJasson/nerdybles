@@ -6,6 +6,7 @@ import MobileProductCarousel from "../components/NextMobileProductCarousel";
 import HeroProductImage from "../components/NextHeroProductImage";
 import InstagramFeed from "../components/InstagramFeed";
 import Link from "next/link";
+import Image from "next/image";
 import { useCatalog } from "../context/useCatalog";
 import type { CatalogResponse } from "../types/product";
 import nerdBot from "../../nerdbot.png";
@@ -172,10 +173,11 @@ function Home({ initialCatalog }: { initialCatalog: CatalogResponse | null }) {
               {heroProducts.length > 0 || loading ? (
                 <HeroProductImage products={heroProducts} loading={loading} />
               ) : (
-                <img
+                <Image
                   src={nerdBot}
                   alt="Mascota de Nerdybles junto a una figura coleccionable"
-                  className="relative z-10 w-full max-w-[510px] object-contain drop-shadow-[0_25px_55px_rgba(91,33,190,0.3)]"
+                  sizes="(max-width: 640px) 100vw, 510px"
+                  className="relative z-10 h-auto w-full max-w-[510px] object-contain drop-shadow-[0_25px_55px_rgba(91,33,190,0.3)]"
                 />
               )}
             </div>
@@ -411,10 +413,11 @@ function Home({ initialCatalog }: { initialCatalog: CatalogResponse | null }) {
         <section id="nosotros" className="scroll-mt-20">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-20 sm:px-8 md:grid-cols-[0.7fr_1.3fr] md:items-center">
             <div className="flex items-center justify-center">
-              <img
+              <Image
                 src={nerdBot}
                 alt=""
-                className="w-48 drop-shadow-[0_15px_35px_rgba(109,40,217,0.25)] sm:w-56"
+                sizes="(max-width: 640px) 192px, 224px"
+                className="h-auto w-48 drop-shadow-[0_15px_35px_rgba(109,40,217,0.25)] sm:w-56"
               />
             </div>
             <div className="max-w-2xl">
