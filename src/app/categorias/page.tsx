@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import CategoriesPageClient from "./CategoriesPageClient";
-import { getFreshCatalog } from "../../services/catalog";
+import { getFreshCatalog } from "../../services/server-catalog";
 
 export const metadata: Metadata = {
   title: "Categorías | Nerdybles",
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesPage() {
-  const initialCatalog = await getFreshCatalog().catch(() => null);
+  const initialCatalog = await getServerCatalog().catch(() => null);
 
   return <CategoriesPageClient initialCatalog={initialCatalog} />;
 }
