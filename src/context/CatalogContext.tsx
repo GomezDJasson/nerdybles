@@ -9,14 +9,20 @@ import { CatalogContext } from "./catalog-context";
 
 interface CatalogProviderProps {
   children: ReactNode;
+  initialCatalog?: CatalogResponse | null;
 }
 
-export function CatalogProvider({ children }: CatalogProviderProps) {
-  const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+export function CatalogProvider({
+  children,
+  initialCatalog = null,
+}: CatalogProviderProps) {
+  const [catalog, setCatalog] = useState<CatalogResponse | null>(initialCatalog);
+  const [loading, setLoading] = useState(!initialCatalog);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (initialCatalog) return;
+
     let active = true;
 
     getCatalog()
@@ -37,7 +43,7 @@ export function CatalogProvider({ children }: CatalogProviderProps) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [initialCatalog]);
 
   return (
     <CatalogContext.Provider value={{ catalog, loading, error }}>
