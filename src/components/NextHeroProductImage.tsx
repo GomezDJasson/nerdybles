@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { Product } from "../types/product";
+import { getOptimizedCloudinaryUrl } from "../utils/cloudinary";
 
 const ROTATION_INTERVAL = 12 * 60 * 60 * 1000;
 const STORAGE_KEY = "nerdybles:hero-product-selection";
@@ -181,7 +182,7 @@ function HeroProductImage({ products, loading }: HeroProductImageProps) {
     >
       <img
         key={productId}
-        src={imageUrl}
+        src={getOptimizedCloudinaryUrl(imageUrl, 1000)}
         alt={productName}
         fetchPriority="high"
         className="hero-product-image h-full w-full object-contain drop-shadow-[0_25px_55px_rgba(91,33,190,0.3)]"
