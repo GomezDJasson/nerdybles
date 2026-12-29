@@ -3,6 +3,7 @@ import { Check, ShoppingCart, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useCart } from "../context/useCart";
 import type { Product } from "../types/product";
+import { getOptimizedCloudinaryUrl } from "../utils/cloudinary";
 
 interface ProductCardProps {
   product: Product;
@@ -44,7 +45,7 @@ function ProductCard({ product, variant = "default" }: ProductCardProps) {
         <div className={`relative flex aspect-[4/3] items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,rgba(167,139,250,0.2),rgba(23,18,34,0.15)_65%)] ${compact ? "p-2.5 lg:p-3" : "p-5"}`}>
           {hasImage ? (
             <img
-              src={product.images.main}
+              src={getOptimizedCloudinaryUrl(product.images.main, 480)}
               alt={product.name}
               loading="lazy"
               decoding="async"
