@@ -10,6 +10,7 @@ import Image from "next/image";
 import { useCatalog } from "../context/useCatalog";
 import type { CatalogResponse } from "../types/product";
 import nerdBot from "../../nerdbot.png";
+import { getOptimizedCloudinaryUrl } from "../utils/cloudinary";
 
 function Home({ initialCatalog }: { initialCatalog: CatalogResponse | null }) {
   const context = useCatalog();
@@ -286,9 +287,10 @@ function Home({ initialCatalog }: { initialCatalog: CatalogResponse | null }) {
                     <div className="relative aspect-square overflow-hidden bg-[#211a30]">
                       {category.imageUrl ? (
                         <img
-                          src={category.imageUrl}
+                          src={getOptimizedCloudinaryUrl(category.imageUrl, 640)}
                           alt={category.name}
                           loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
                         />
                       ) : (
