@@ -4,6 +4,7 @@ import { ArrowRight, ImageOff, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useCatalog } from "../../context/useCatalog";
 import type { CatalogResponse } from "../../types/product";
+import { getOptimizedCloudinaryUrl } from "../../utils/cloudinary";
 
 export default function CategoriesPageClient({
   initialCatalog,
@@ -83,9 +84,10 @@ export default function CategoriesPageClient({
                 <div className="relative aspect-square overflow-hidden bg-[#211a30]">
                   {category.imageUrl ? (
                     <img
-                      src={category.imageUrl}
+                      src={getOptimizedCloudinaryUrl(category.imageUrl, 640)}
                       alt={category.name}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
                     />
                   ) : (
