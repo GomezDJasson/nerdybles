@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getFreshCatalog } from "../services/server-catalog";
+import { getServerCatalog } from "../services/server-catalog";
 import HomePageClient from "./HomePageClient";
 
 export const metadata: Metadata = {
