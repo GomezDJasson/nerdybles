@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useCart } from "../../../context/useCart";
 import { useCatalog } from "../../../context/useCatalog";
 import type { Product } from "../../../types/product";
+import { getOptimizedCloudinaryUrl } from "../../../utils/cloudinary";
 
 interface ProductDetailClientProps {
   id: string;
@@ -136,7 +137,7 @@ export default function ProductDetailClient({ id, initialProduct }: ProductDetai
           <section aria-label="Fotografías del producto" className="min-w-0">
             <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-3xl border border-white/10 bg-[radial-gradient(ellipse_at_center,rgba(111,58,190,0.24),rgba(23,18,34,0.7)_70%)] p-6 sm:p-10 md:p-6 lg:p-10">
               {activeImage ? (
-                <img src={activeImage} alt={product.name} fetchPriority="high" className="h-full w-full object-contain" />
+                <img src={getOptimizedCloudinaryUrl(activeImage, 1200)} alt={product.name} fetchPriority="high" className="h-full w-full object-contain" />
               ) : (
                 <div className="flex flex-col items-center gap-3 text-[#a78bfa]/50">
                   <Sparkles size={56} />
@@ -164,7 +165,7 @@ export default function ProductDetailClient({ id, initialProduct }: ProductDetai
               <div className="mt-4 grid grid-cols-3 gap-3">
                 {images.map((image, index) => (
                   <button key={image} type="button" onClick={() => setSelectedImage(image)} aria-label={`Ver fotografía ${index + 1}`} aria-pressed={activeImage === image} className={`flex aspect-square items-center justify-center overflow-hidden rounded-2xl border bg-[#171222] p-3 transition-colors hover:border-[#a78bfa]/60 ${activeImage === image ? "border-[#a78bfa]" : "border-white/10"}`}>
-                    <img src={image} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                    <img src={getOptimizedCloudinaryUrl(image, 320)} alt="" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                   </button>
                 ))}
               </div>
