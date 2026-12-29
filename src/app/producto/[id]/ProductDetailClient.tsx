@@ -14,9 +14,11 @@ import {
 import Link from "next/link";
 import { useCart } from "../../../context/useCart";
 import { useCatalog } from "../../../context/useCatalog";
+import type { Product } from "../../../types/product";
 
 interface ProductDetailClientProps {
   id: string;
+  initialProduct: Product | null;
 }
 
 const currencyFormatter = new Intl.NumberFormat("es-CO", {
@@ -25,12 +27,12 @@ const currencyFormatter = new Intl.NumberFormat("es-CO", {
   maximumFractionDigits: 0,
 });
 
-export default function ProductDetailClient({ id }: ProductDetailClientProps) {
+export default function ProductDetailClient({ id, initialProduct }: ProductDetailClientProps) {
   const { catalog, loading, error } = useCatalog();
   const { addItem } = useCart();
   const [selectedImage, setSelectedImage] = useState("");
   const [cartFeedback, setCartFeedback] = useState("");
-  const product = catalog?.products.find((item) => item.id === id);
+  const product = initialProduct ?? catalog?.products.find((item) => item.id === id);
   const images = product
     ? [product.images.main, product.images.additional1, product.images.additional2].filter(Boolean)
     : [];
@@ -62,7 +64,7 @@ export default function ProductDetailClient({ id }: ProductDetailClientProps) {
     }
   };
 
-  if (loading) {
+  if (loading && !initialProduct) {
     return (
       <main className="mx-auto flex min-h-[65vh] max-w-7xl items-center justify-center px-5 py-20">
         <p className="text-sm text-white/55" role="status">Cargando producto...</p>
@@ -70,7 +72,7 @@ export default function ProductDetailClient({ id }: ProductDetailClientProps) {
     );
   }
 
-  if (error || !catalog) {
+  if (!initialProduct && (error || !catalog)) {
     return (
       <main className="mx-auto flex min-h-[65vh] max-w-7xl flex-col items-center justify-center px-5 py-20 text-center">
         <h1 className="text-2xl font-bold">No pudimos cargar el producto</h1>
