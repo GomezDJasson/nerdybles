@@ -183,6 +183,7 @@ function HeroProductImage({ products, loading }: HeroProductImageProps) {
         key={productId}
         src={imageUrl}
         alt={productName}
+        fetchPriority="high"
         className="hero-product-image h-full w-full object-contain drop-shadow-[0_25px_55px_rgba(91,33,190,0.3)]"
       />
     </Link>
