@@ -20,7 +20,7 @@ export function getOptimizedCloudinaryUrl(
     const uploadIndex = url.pathname.indexOf(uploadMarker);
     const insertAt = uploadIndex + uploadMarker.length;
     const safeWidth = Math.max(1, Math.round(width));
-    const transformation = `f_auto,q_auto,w_${safeWidth}`;
+    const transformation = `f_auto,q_auto,c_limit,w_${safeWidth}`;
 
     url.pathname = `${url.pathname.slice(0, insertAt)}${transformation}/${url.pathname.slice(insertAt)}`;
     return url.toString();
