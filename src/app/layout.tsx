@@ -55,6 +55,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const initialCatalog = await getServerCatalog().catch(() => null);
+
   return (
     <html lang="es">
       <body>
