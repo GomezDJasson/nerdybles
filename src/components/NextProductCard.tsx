@@ -47,6 +47,7 @@ function ProductCard({ product, variant = "default" }: ProductCardProps) {
               src={product.images.main}
               alt={product.name}
               loading="lazy"
+              decoding="async"
               className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"
             />
           ) : (
