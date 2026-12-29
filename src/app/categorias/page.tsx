@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import CategoriesPageClient from "./CategoriesPageClient";
-import { getFreshCatalog } from "../../services/server-catalog";
+import { getServerCatalog } from "../../services/server-catalog";
 
 export const metadata: Metadata = {
   title: "Categorías | Nerdybles",
