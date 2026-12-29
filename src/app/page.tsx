@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getFreshCatalog } from "../services/catalog";
+import { getFreshCatalog } from "../services/server-catalog";
 import HomePageClient from "./HomePageClient";
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
-  const initialCatalog = await getFreshCatalog().catch(() => null);
+  const initialCatalog = await getServerCatalog().catch(() => null);
 
   return <HomePageClient initialCatalog={initialCatalog} />;
 }
