@@ -197,7 +197,11 @@ begin
     raise exception 'No autorizado';
   end if;
 
-  if jsonb_typeof(p_items) is distinct from 'array' or jsonb_array_length(p_items) = 0 then
+  if jsonb_typeof(p_items) is distinct from 'array' then
+    raise exception 'Los productos de la venta deben enviarse como una lista';
+  end if;
+
+  if jsonb_array_length(p_items) = 0 then
     raise exception 'La venta debe contener al menos un producto';
   end if;
 
