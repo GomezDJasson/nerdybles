@@ -276,7 +276,7 @@ begin
 
   return new_movement_id;
 end;
-$;
+$$;
 
 -- Cancela una venta confirmada y devuelve sus unidades al inventario.
 -- La venta original y sus movimientos permanecen en el historial.
