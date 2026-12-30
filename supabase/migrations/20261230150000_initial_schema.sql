@@ -233,6 +233,47 @@ begin
 end;
 $$;
 
+-- Registra entradas y ajustes manuales. Las devoluciones de ventas se hacen
+-- exclusivamente mediante cancel_sale para conservar la trazabilidad.
+create or replace function public.register_inventory_movement(
+  p_product_id text,
+  p_movement_type text,
+  p_quantity integer,
+  p_notes text default null
+)
+returns uuid
+language plpgsql
+security definer
+set search_path = ''
+as $
+declare
+  new_movement_id uuid;
+begin
+  if not public.is_admin() then
+    raise exception 'No autorizado';
+  end if;
+
+  if p_movement_type not in ('purchase', 'adjustment_in', 'adjustment_out') then
+    raise exception 'Tipo de movimiento no permitido';
+  end if;
+
+  if p_quantity is null or p_quantity <= 0 then
+    raise exception 'La cantidad debe ser mayor que cero';
+  end if;
+
+  insert into public.inventory_movements(
+    product_id, movement_type, quantity, stock_before, stock_after, notes, created_by
+  )
+  values (
+    p_product_id, p_movement_type, p_quantity, 0, 0,
+    nullif(trim(p_notes), ''), (select auth.uid())
+  )
+  returning id into new_movement_id;
+
+  return new_movement_id;
+end;
+$;
+
 -- Cancela una venta confirmada y devuelve sus unidades al inventario.
 -- La venta original y sus movimientos permanecen en el historial.
 create or replace function public.cancel_sale(p_sale_id uuid, p_reason text default null)
@@ -331,15 +372,13 @@ for all to authenticated
 using ((select public.is_admin()))
 with check ((select public.is_admin()));
 
-create policy "sales_admin_only" on public.sales
-for all to authenticated
-using ((select public.is_admin()))
-with check ((select public.is_admin()));
+create policy "sales_admin_read" on public.sales
+for select to authenticated
+using ((select public.is_admin()));
 
-create policy "sale_items_admin_only" on public.sale_items
-for all to authenticated
-using ((select public.is_admin()))
-with check ((select public.is_admin()));
+create policy "sale_items_admin_read" on public.sale_items
+for select to authenticated
+using ((select public.is_admin()));
 
 create policy "inventory_movements_admin_read" on public.inventory_movements
 for select to authenticated
@@ -351,10 +390,14 @@ revoke all on function public.confirm_sale(jsonb, text, text, text) from public,
 grant execute on function public.confirm_sale(jsonb, text, text, text) to authenticated;
 revoke all on function public.cancel_sale(uuid, text) from public, anon;
 grant execute on function public.cancel_sale(uuid, text) to authenticated;
+revoke all on function public.register_inventory_movement(text, text, integer, text) from public, anon;
+grant execute on function public.register_inventory_movement(text, text, integer, text) to authenticated;
 
 revoke all on function public.apply_inventory_movement() from public, anon, authenticated;
-revoke all on function public.is_admin() from public, anon;
-grant execute on function public.is_admin() to authenticated;
+-- Las políticas públicas consultan is_admin(); la función solo devuelve un booleano
+-- y auth.uid() es NULL para visitantes anónimos.
+revoke all on function public.is_admin() from public;
+grant execute on function public.is_admin() to anon, authenticated;
 
 -- El primer administrador se asignará manualmente después de crear su usuario
 -- en Supabase Auth, insertando su UUID en public.profiles.
