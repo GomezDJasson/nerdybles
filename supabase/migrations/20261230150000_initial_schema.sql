@@ -249,7 +249,7 @@ returns uuid
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   new_movement_id uuid;
 begin
