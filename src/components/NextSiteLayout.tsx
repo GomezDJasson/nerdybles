@@ -16,7 +16,6 @@ import {
 import SocialIcon, { type SocialNetwork } from "./SocialIcon";
 import { useCart } from "../context/useCart";
 import { useCatalog } from "../context/useCatalog";
-import nerdBot from "../../nerdbot.png";
 
 const navigation = [
   { label: "Inicio", href: "/" },
@@ -182,7 +181,7 @@ export default function NextSiteLayout({
             onClick={closeMenu}
           >
             <Image
-              src={nerdBot}
+              src="/nerdbot.png"
               alt=""
               priority
               className="h-11 w-11 rounded-xl object-contain"
@@ -368,7 +367,7 @@ export default function NextSiteLayout({
         <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-9 sm:px-8 md:flex-row md:items-center md:justify-between">
           <Link href="/" className="flex items-center gap-3">
             <Image
-              src={nerdBot}
+              src="/nerdbot.png"
               alt=""
               className="h-10 w-10 object-contain"
             />
