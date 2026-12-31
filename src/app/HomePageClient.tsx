@@ -9,7 +9,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { useCatalog } from "../context/useCatalog";
 import type { CatalogResponse } from "../types/product";
-import nerdBot from "../../nerdbot.png";
 import { getOptimizedCloudinaryUrl } from "../utils/cloudinary";
 
 function Home({ initialCatalog }: { initialCatalog: CatalogResponse | null }) {
@@ -175,7 +174,7 @@ function Home({ initialCatalog }: { initialCatalog: CatalogResponse | null }) {
                 <HeroProductImage products={heroProducts} loading={loading} />
               ) : (
                 <Image
-                  src={nerdBot}
+                  src="/nerdbot.png"
                   alt="Mascota de Nerdybles junto a una figura coleccionable"
                   sizes="(max-width: 640px) 100vw, 510px"
                   className="relative z-10 h-auto w-full max-w-[510px] object-contain drop-shadow-[0_25px_55px_rgba(91,33,190,0.3)]"
@@ -416,7 +415,7 @@ function Home({ initialCatalog }: { initialCatalog: CatalogResponse | null }) {
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-20 sm:px-8 md:grid-cols-[0.7fr_1.3fr] md:items-center">
             <div className="flex items-center justify-center">
               <Image
-                src={nerdBot}
+                src="/nerdbot.png"
                 alt=""
                 sizes="(max-width: 640px) 192px, 224px"
                 className="h-auto w-48 drop-shadow-[0_15px_35px_rgba(109,40,217,0.25)] sm:w-56"
