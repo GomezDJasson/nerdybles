@@ -183,6 +183,8 @@ export default function NextSiteLayout({
             <Image
               src="/nerdbot.png"
               alt=""
+              width={44}
+              height={44}
               priority
               className="h-11 w-11 rounded-xl object-contain"
             />
@@ -369,6 +371,8 @@ export default function NextSiteLayout({
             <Image
               src="/nerdbot.png"
               alt=""
+              width={40}
+              height={40}
               className="h-10 w-10 object-contain"
             />
             <span className="brand-name text-lg font-bold tracking-tight">
