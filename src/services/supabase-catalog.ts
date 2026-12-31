@@ -150,21 +150,16 @@ export async function getSupabaseCatalog(): Promise<CatalogResponse> {
     );
   }
 
-  const products = (productsResult.data as unknown as SupabaseProduct[]).map(
-    mapProduct,
-  );
-  const categories = (
-    categoriesResult.data as unknown as SupabaseCategory[]
-  ).map(mapCategory);
+  const productRows = productsResult.data as unknown as SupabaseProduct[];
+  const categoryRows =
+    categoriesResult.data as unknown as SupabaseCategory[];
+  const products = productRows.map(mapProduct);
 
   return {
     success: true,
     generatedAt: new Date().toISOString(),
     products,
-    featured: products.filter((product, index) => {
-      const row = productsResult.data[index] as unknown as SupabaseProduct;
-      return row.is_featured;
-    }),
-    categories,
+    featured: productRows.filter((row) => row.is_featured).map(mapProduct),
+    categories: categoryRows.map(mapCategory),
   };
 }
