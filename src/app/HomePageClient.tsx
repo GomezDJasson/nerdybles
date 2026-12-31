@@ -176,6 +176,8 @@ function Home({ initialCatalog }: { initialCatalog: CatalogResponse | null }) {
                 <Image
                   src="/nerdbot.png"
                   alt="Mascota de Nerdybles junto a una figura coleccionable"
+                  width={510}
+                  height={510}
                   sizes="(max-width: 640px) 100vw, 510px"
                   className="relative z-10 h-auto w-full max-w-[510px] object-contain drop-shadow-[0_25px_55px_rgba(91,33,190,0.3)]"
                 />
@@ -417,6 +419,8 @@ function Home({ initialCatalog }: { initialCatalog: CatalogResponse | null }) {
               <Image
                 src="/nerdbot.png"
                 alt=""
+                width={224}
+                height={224}
                 sizes="(max-width: 640px) 192px, 224px"
                 className="h-auto w-48 drop-shadow-[0_15px_35px_rgba(109,40,217,0.25)] sm:w-56"
               />
