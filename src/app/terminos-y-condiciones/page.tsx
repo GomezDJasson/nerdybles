@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import TermsAndConditions from "../../legacy-pages/TermsAndConditions";
+import TermsAndConditionsPage from "../../components/TermsAndConditionsPage";
 
 export const metadata: Metadata = {
   title: "Términos y Condiciones de Compra | Nerdybles",
   description:
     "Conoce las condiciones de compra, pagos, envíos, devoluciones y garantías de Nerdybles.",
-  alternates: {
-    canonical: "/terminos-y-condiciones",
-  },
+  alternates: { canonical: "/terminos-y-condiciones" },
 };
 
-export default function TermsAndConditionsPage() {
-  return <TermsAndConditions />;
+export default function TermsAndConditionsRoute() {
+  return <TermsAndConditionsPage />;
 }
