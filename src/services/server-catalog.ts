@@ -1,18 +1,17 @@
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { getFreshCatalog } from "./catalog";
+import { getSupabaseCatalog } from "./supabase-catalog";
 
-// Persiste el catálogo en la Data Cache de Next.js durante 5 minutos.
-// Si la consulta falla, Next.js no guarda el error como un resultado válido.
+// El catálogo público de Supabase se mantiene en caché durante 5 minutos.
+// La consulta usa únicamente la publishable key y las políticas RLS de lectura.
 const getCachedCatalog = unstable_cache(
-  () => getFreshCatalog(),
-  ["nerdybles-catalog-v1"],
+  () => getSupabaseCatalog(),
+  ["nerdybles-supabase-catalog-v1"],
   {
     revalidate: 300,
     tags: ["catalog"],
   },
 );
 
-// React cache deduplicates calls made during the same server render request,
-// including generateMetadata and the page component.
+// Deduplica las llamadas realizadas durante el mismo render del servidor.
 export const getServerCatalog = cache(() => getCachedCatalog());
