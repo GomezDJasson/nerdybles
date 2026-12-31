@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import Contact from "../../legacy-pages/Contact";
+import ContactPage from "../../components/ContactPage";
 
 export const metadata: Metadata = {
   title: "Contacto | Nerdybles",
   description:
     "Comunícate con Nerdybles para resolver dudas sobre coleccionables, disponibilidad, compras y pedidos.",
-  alternates: {
-    canonical: "/contacto",
-  },
+  alternates: { canonical: "/contacto" },
 };
 
-export default function ContactPage() {
-  return <Contact />;
+export default function ContactRoute() {
+  return <ContactPage />;
 }
