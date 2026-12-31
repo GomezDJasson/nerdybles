@@ -5,7 +5,7 @@ import {
   PackageCheck,
   Truck,
 } from "lucide-react";
-import SocialIcon, { type SocialNetwork } from "../components/SocialIcon";
+import SocialIcon, { type SocialNetwork } from "./SocialIcon";
 
 const whatsappUrl = "https://wa.me/573156679984";
 
