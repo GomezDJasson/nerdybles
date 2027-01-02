@@ -2,16 +2,17 @@
 
 ## Objetivo
 
-Migrar la tienda actual de React + Vite a Next.js App Router, incorporando Supabase/PostgreSQL como fuente central de datos desde el inicio, sin interrumpir la tienda publicada.
+Migrar la tienda actual de React + Vite a Next.js App Router, utilizando Supabase/PostgreSQL como fuente central de catálogo e inventario, sin interrumpir la tienda publicada.
 
 ## Reglas de la migración
 
 - La rama `main` y el despliegue actual se mantienen intactos.
-- Todo el trabajo inicial se realiza en `nextjs-migration`.
+- Todo el trabajo de migración se realiza en `nextjs-migration`.
 - Se conservan las rutas públicas actuales, especialmente `/producto/[id]`, para proteger enlaces e indexación.
-- Se migran las funcionalidades existentes antes de incorporar nuevas.
-- No se elimina Google Sheets durante la primera etapa: se utiliza como fuente de lectura/importación temporal hasta validar la migración de datos.
+- Se migran y validan las funcionalidades existentes antes de incorporar nuevas.
+- Google Sheets se conserva como fuente temporal de lectura/importación hasta conciliar los datos.
 - Las credenciales privadas nunca se exponen al navegador ni se guardan en el repositorio.
+- Las migraciones SQL ya aplicadas en Supabase no se vuelven a ejecutar ni se reescriben para representar cambios posteriores. Cada cambio de esquema se agrega en un archivo de migración nuevo.
 
 ## Funcionalidades que deben conservarse
 
@@ -19,7 +20,7 @@ Migrar la tienda actual de React + Vite a Next.js App Router, incorporando Supab
 - Catálogo con búsqueda, filtros y disponibilidad.
 - Detalle de producto y galería de imágenes.
 - Carrito persistido en el navegador.
-- Validación de stock.
+- Validación de stock y disponibilidad.
 - Checkout como solicitud de pedido por WhatsApp.
 - Contacto, política de tratamiento de datos y términos y condiciones.
 - Feed de Instagram.
@@ -32,70 +33,109 @@ Migrar la tienda actual de React + Vite a Next.js App Router, incorporando Supab
 - Supabase Storage para imágenes solo si el análisis de las imágenes actuales justifica migrarlas; inicialmente se pueden conservar sus URLs.
 - Capa de servicios/repositorios para desacoplar las páginas de la base de datos.
 - Route Handlers para endpoints propios y futuras integraciones.
-- Validación de datos en servidor y políticas RLS en las tablas que puedan ser accesibles desde el cliente.
-- Mercado Libre queda fuera del alcance inicial, pero el modelo de datos debe permitir incorporar ese canal posteriormente.
+- Validación de datos en servidor y políticas RLS en las tablas accesibles desde el cliente.
+- Las operaciones sensibles de inventario y reservas se ejecutan mediante funciones SQL transaccionales o endpoints de servidor autenticados; nunca se confía en cálculos de disponibilidad enviados por el navegador.
+- Mercado Libre queda fuera del alcance inicial, pero el modelo debe permitir incorporar ese canal posteriormente.
 
-## Modelo de datos inicial propuesto
+## Esquema inicial existente en Supabase
 
-### products
-- id: identificador interno.
-- sku: referencia comercial única.
-- name, brand, line, category, number, variant, collection.
-- price: precio vigente en COP.
-- technical_description, commercial_description.
-- main_image_url y otras imágenes.
-- status: active, draft o archived.
-- created_at, updated_at.
+La migración `supabase/migrations/20261230150000_initial_schema.sql` de la rama `nextjs-migration` corresponde al esquema inicial que se inspeccionó en el proyecto Supabase.
 
-### inventory
-- product_id: relación con products.
-- quantity_on_hand: unidades físicas disponibles.
-- quantity_reserved: unidades reservadas, cuando exista un flujo real de reservas.
-- updated_at.
+Tablas existentes:
 
-La disponibilidad se calculará desde las cantidades y el estado del producto; no se mantendrá como un dato independiente que pueda contradecir al inventario.
+- `profiles`: perfiles y rol administrativo.
+- `categories`: categorías y visibilidad en web/filtros.
+- `products`: catálogo, precio y stock físico.
+- `product_images`: imágenes de productos.
+- `sales`: ventas administrativas.
+- `sale_items`: detalle de ventas.
+- `inventory_movements`: historial de entradas, salidas, ajustes y devoluciones.
 
-### inventory_movements
-- id.
-- product_id.
-- movement_type: opening, purchase, sale, adjustment o return.
-- quantity_delta: cambio positivo o negativo.
-- source: manual, nerdybles, mercado_libre u otro canal.
-- reference: identificador externo opcional.
-- notes y created_at.
+Protecciones observadas en Supabase:
 
-Los movimientos serán el historial auditable de cambios de existencias.
+- RLS habilitado en las siete tablas.
+- Políticas de lectura pública limitadas al catálogo visible/publicado.
+- Lectura de ventas y movimientos restringida al administrador.
+- Funciones administrativas con `SECURITY DEFINER` y `search_path` vacío.
+- Trigger `apply_inventory_movement` que bloquea la fila del producto con `FOR UPDATE`, calcula el nuevo stock y rechaza existencias negativas.
+- Restricción `products_stock_check` que impide stock negativo.
 
-### product_channels
-- id.
-- product_id.
-- channel: nerdybles o mercado_libre.
-- external_id: identificador de publicación en el canal.
-- status y metadata necesaria para sincronización.
-- created_at, updated_at.
+La comprobación de las definiciones SQL en Supabase mostró que `is_admin`, `confirm_sale`, `register_inventory_movement`, `cancel_sale` y `apply_inventory_movement` coinciden con la migración inicial del repositorio.
 
-### orders (fase posterior)
-Se incorporará cuando Nerdybles empiece a registrar solicitudes/pedidos en servidor. El checkout actual seguirá preparando el mensaje de WhatsApp durante la migración inicial.
+**Importante:** esta migración inicial es histórica y no debe editarse ni ejecutarse de nuevo sobre la base existente. Los cambios futuros deben agregarse como nuevas migraciones.
 
-## Decisiones pendientes de validar con los datos reales
+## Modelo actual de inventario
 
-- Si `id` y `sku` son siempre únicos y estables.
-- Si existen productos con variantes que deban tener stock independiente.
-- Cómo se representan actualmente productos agotados, ocultos y destacados.
-- Qué categorías deben mostrarse en la tienda y cuáles solo en filtros.
-- Calidad y consistencia de precios, cantidades e imágenes del catálogo.
-- Qué datos históricos de compras y ventas se desean conservar.
+- `products.stock` representa las unidades físicas en inventario.
+- `inventory_movements` es el registro auditable de cambios en las existencias.
+- El trigger `apply_inventory_movement` es el mecanismo que aplica cada movimiento al stock.
+- No existe una tabla independiente de inventario ni debe duplicarse el stock en otra tabla.
+- El stock disponible para vender se calculará descontando las unidades comprometidas en reservas activas; las reservas no descuentan el stock físico al crearse.
+
+La función actual `confirm_sale` descuenta stock mediante movimientos, pero todavía no contempla reservas activas. Antes de habilitar reservas en producción, una nueva migración deberá actualizar el flujo de confirmación para impedir que una venta consuma unidades reservadas a otro cliente.
+
+## Diseño acordado para reservas (pendiente de implementar)
+
+### Comportamiento funcional
+
+- La reserva se crea automáticamente al completar la solicitud del cliente en el servidor.
+- Cada reserva tiene una vigencia de 24 horas.
+- Una reserva puede contener varios productos y cantidades, siempre dentro de la disponibilidad.
+- La reserva se registra en PostgreSQL antes de abrir WhatsApp. El envío del mensaje no determina si la reserva existe.
+- Al vencer, cancelar o convertir una reserva en venta, sus cantidades dejan de contarse como reservadas.
+- La confirmación de la venta sigue siendo una acción administrativa; crear una reserva no equivale a confirmar una venta.
+
+### Tablas propuestas
+
+#### reservations
+
+- `id`: identificador UUID.
+- `reservation_code`: código público no secuencial para identificar la reserva.
+- `customer_name` y `whatsapp`: datos necesarios para gestionar la solicitud.
+- `status`: `active`, `converted`, `cancelled` o `expired`.
+- `expires_at`: vencimiento calculado en el servidor (creación + 24 horas).
+- `created_at`, `updated_at` y campos de auditoría necesarios.
+
+#### reservation_items
+
+- `id`: identificador UUID.
+- `reservation_id`: relación con la reserva.
+- `product_id`: relación con `products`.
+- `quantity`: cantidad positiva solicitada.
+- `unit_price`: precio registrado al momento de reservar.
+
+Las tablas nuevas deberán tener claves foráneas, restricciones de cantidades, índices para consultas de reservas activas y políticas RLS restrictivas. Los clientes no podrán modificar directamente reservas ni cantidades mediante el cliente Supabase.
+
+### Disponibilidad y concurrencia
+
+- Disponibilidad = `products.stock` menos las cantidades de reservas activas no vencidas.
+- Una reserva se considera activa para el cálculo si su estado es `active` y `expires_at > now()`.
+- La creación de la reserva debe ejecutarse en una transacción PostgreSQL.
+- La transacción bloqueará las filas de los productos involucrados en un orden estable, comprobará la disponibilidad y registrará todos los artículos; si uno no tiene disponibilidad suficiente, se revierte la reserva completa.
+- La confirmación de una venta también debe respetar las reservas activas. Para convertir una reserva en venta, la conversión, el registro de la venta, los movimientos de inventario y el cambio de estado deben ser atómicos.
+- Las ventas que no provengan de una reserva solo podrán consumir el stock que no esté comprometido en reservas activas.
+- El vencimiento se aplica al cálculo de disponibilidad usando `expires_at`; un proceso programado podrá marcar posteriormente como `expired` las reservas vencidas. La liberación lógica no debe depender de que el proceso programado se ejecute puntualmente.
+
+## Decisiones pendientes de validar antes de implementar reservas
+
+- Campos definitivos de identificación del cliente y tratamiento de datos personales.
+- Longitud, formato y mecanismo de generación de `reservation_code`.
+- Reglas administrativas para cancelar o convertir reservas.
+- Estrategia de ejecución del proceso de limpieza de reservas vencidas compatible con el plan de Supabase.
+- Pruebas de concurrencia, expiración, cancelación y conversión a venta.
+- Revisión de permisos de ejecución y RLS para las nuevas funciones SQL.
 
 ## Fases
 
 1. Preparación del entorno Next.js y configuración segura de Supabase.
 2. Migración de layout, estilos, componentes y rutas.
 3. Migración del catálogo y generación de metadata en servidor.
-4. Diseño y creación de tablas, restricciones, índices y políticas de seguridad.
+4. Verificación del esquema inicial existente y conciliación de los datos reales.
 5. Importación controlada del catálogo y conciliación contra Google Sheets.
 6. Migración de carrito, checkout y servicios.
-7. Pruebas funcionales, SEO, accesibilidad, rendimiento y responsive.
-8. Despliegue de preview y validación antes de cualquier cambio de producción.
+7. Diseño e implementación de reservas mediante una migración SQL nueva, con pruebas de concurrencia y seguridad.
+8. Pruebas funcionales, SEO, accesibilidad, rendimiento y responsive.
+9. Despliegue de preview y validación antes de cualquier cambio de producción.
 
 ## Criterios para considerar lista la migración
 
@@ -105,5 +145,7 @@ Se incorporará cuando Nerdybles empiece a registrar solicitudes/pedidos en serv
 - No hay secretos en el código cliente ni en Git.
 - Build, lint y pruebas principales pasan.
 - El carrito y checkout funcionan en desktop y móvil.
+- Las reservas y ventas no permiten sobreventa ni consumen unidades comprometidas.
+- Las expiraciones liberan disponibilidad incluso si la tarea de limpieza se retrasa.
 - Metadata, canonical, sitemap, robots y datos estructurados son correctos.
 - No se cambia el dominio de producción hasta una aprobación explícita.
