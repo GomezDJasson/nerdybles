@@ -74,7 +74,7 @@ La comprobación de las definiciones SQL en Supabase mostró que `is_admin`, `co
 
 La función actual `confirm_sale` descuenta stock mediante movimientos, pero todavía no contempla reservas activas. Antes de habilitar reservas en producción, una nueva migración deberá actualizar el flujo de confirmación para impedir que una venta consuma unidades reservadas a otro cliente.
 
-## Diseño acordado para reservas (pendiente de implementar)
+## Reservas de 24 horas (migración preparada, pendiente de ejecutar)
 
 ### Comportamiento funcional
 
@@ -115,6 +115,29 @@ Las tablas nuevas deberán tener claves foráneas, restricciones de cantidades, 
 - La confirmación de una venta también debe respetar las reservas activas. Para convertir una reserva en venta, la conversión, el registro de la venta, los movimientos de inventario y el cambio de estado deben ser atómicos.
 - Las ventas que no provengan de una reserva solo podrán consumir el stock que no esté comprometido en reservas activas.
 - El vencimiento se aplica al cálculo de disponibilidad usando `expires_at`; un proceso programado podrá marcar posteriormente como `expired` las reservas vencidas. La liberación lógica no debe depender de que el proceso programado se ejecute puntualmente.
+
+## Migración SQL de reservas preparada
+
+Se creó `supabase/migrations/20270101120000_reservations.sql` en la rama `nextjs-migration`. **El archivo está versionado en GitHub, pero todavía no se ha ejecutado en Supabase.**
+
+Incluye:
+
+- Tablas `reservations` y `reservation_items`, con restricciones, relaciones e índices.
+- RLS y lectura administrativa; los clientes no pueden consultar directamente datos personales de reservas.
+- RPC pública `create_reservation`, que valida los datos, bloquea los productos en orden estable y crea la reserva completa o revierte la operación.
+- Vigencia de 24 horas calculada por PostgreSQL al completar la creación.
+- Actualización de `confirm_sale` para que las ventas manuales solo consuman stock no comprometido.
+- RPC administrativa `confirm_reservation` para convertir una reserva en venta dentro de una transacción.
+- Actualización de `register_inventory_movement` para impedir ajustes de salida que consuman unidades reservadas.
+- Trigger `guard_reserved_stock` para impedir que una actualización directa de `products.stock` deje el stock por debajo de las reservas activas.
+- RPC administrativa `cancel_reservation`.
+- Función `expire_reservations`, ejecutable por `service_role`, para marcar como vencidas las reservas cuya fecha ya pasó.
+
+La disponibilidad deja de contar una reserva en cuanto `expires_at <= clock_timestamp()`, aunque la tarea de limpieza todavía no se haya ejecutado. La función `expire_reservations` debe programarse después de aplicar la migración, mediante un mecanismo de tareas programadas compatible con el proyecto Supabase.
+
+**Antes de producción:** la creación pública de reservas necesita protección contra abuso (por ejemplo, limitación de solicitudes y verificación anti-bot en el endpoint de Next.js). La RPC valida datos y disponibilidad, pero no sustituye esa capa de protección.
+
+La migración debe probarse primero en un proyecto Supabase de prueba o entorno aislado. No ejecutarla todavía en la base conectada a la tienda.
 
 ## Decisiones pendientes de validar antes de implementar reservas
 
