@@ -50,6 +50,40 @@ create index reservations_active_expiry_idx
 create index reservation_items_product_reservation_idx
   on public.reservation_items(product_id, reservation_id);
 
+-- Impide que una edición directa del stock deje sin cobertura reservas activas.
+-- La función se ejecuta como su propietario para poder consultar las reservas
+-- aunque el cambio de stock provenga de una operación administrativa protegida.
+create or replace function public.guard_reserved_stock()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  reserved_quantity bigint;
+begin
+  select coalesce(sum(ri.quantity), 0)
+    into reserved_quantity
+    from public.reservation_items ri
+    join public.reservations r on r.id = ri.reservation_id
+   where ri.product_id = new.id
+     and r.status = 'active'
+     and r.expires_at > clock_timestamp();
+
+  if new.stock::bigint < reserved_quantity then
+    raise exception 'El stock no puede quedar por debajo de las unidades reservadas';
+  end if;
+
+  return new;
+end;
+$function$;
+
+create trigger products_guard_reserved_stock
+before update of stock on public.products
+for each row execute function public.guard_reserved_stock();
+
+revoke all on function public.guard_reserved_stock() from public, anon, authenticated;
+
 alter table public.reservations enable row level security;
 alter table public.reservation_items enable row level security;
 
@@ -420,6 +454,15 @@ begin
   )
   returning id into new_sale_id;
 
+  -- La reserva deja de comprometer disponibilidad antes de descontar el stock.
+  -- Si cualquier operación posterior falla, toda la transacción se revierte.
+  update public.reservations
+     set status = 'converted',
+         converted_sale_id = new_sale_id,
+         converted_at = clock_timestamp(),
+         updated_at = clock_timestamp()
+   where id = p_reservation_id;
+
   for item in
     select ri.product_id, ri.product_name, ri.quantity, ri.unit_price
       from public.reservation_items ri
@@ -442,13 +485,6 @@ begin
       new_sale_id, (select auth.uid())
     );
   end loop;
-
-  update public.reservations
-     set status = 'converted',
-         converted_sale_id = new_sale_id,
-         converted_at = clock_timestamp(),
-         updated_at = clock_timestamp()
-   where id = p_reservation_id;
 
   return new_sale_id;
 end;
