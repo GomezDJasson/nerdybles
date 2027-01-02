@@ -191,6 +191,15 @@ begin
     );
   end loop;
 
+  -- La vigencia de 24 horas comienza una vez validada y creada toda la reserva,
+  -- no antes de esperar posibles bloqueos de inventario.
+  reservation_expiry := clock_timestamp() + interval '24 hours';
+
+  update public.reservations
+     set expires_at = reservation_expiry,
+         updated_at = clock_timestamp()
+   where id = new_reservation_id;
+
   return jsonb_build_object(
     'reservation_code', new_reservation_code,
     'expires_at', reservation_expiry
@@ -396,6 +405,11 @@ begin
       raise exception 'El inventario ya no cubre las reservas del producto %', item.product_id;
     end if;
   end loop;
+
+  -- La reserva pudo vencer mientras se esperaban los bloqueos de productos.
+  if reservation_row.expires_at <= clock_timestamp() then
+    raise exception 'La reserva ha vencido';
+  end if;
 
   insert into public.sales(customer_name, whatsapp, notes, confirmed_by)
   values (
